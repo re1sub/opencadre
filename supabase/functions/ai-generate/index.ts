@@ -1,10 +1,10 @@
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1";
 import {
 	chat,
 	chatParamsFromRequest,
 	toServerSentEventsResponse,
-} from "npm:@tanstack/ai";
-import { createOpenRouterText } from "npm:@tanstack/ai-openrouter";
+} from "npm:@tanstack/ai@0.52.1";
+import { createOpenRouterText } from "npm:@tanstack/ai-openrouter@0.19.6";
 
 const SYSTEM_PROMPT = `You are a writing assistant for OpenCadre. 
 Your sole purpose is to output the requested text content.
@@ -40,6 +40,7 @@ export default {
 			const params = await chatParamsFromRequest(req);
 
 			const stream = chat({
+				threadId: params.threadId,
 				adapter: createOpenRouterText(MODEL, apiKey, {
 					appTitle: "OpenCadre",
 				}),
