@@ -1,11 +1,12 @@
+import type WaCheckbox from "@awesome.me/webawesome/dist/components/checkbox/checkbox.js";
 import { createEffect, createSignal, Show } from "solid-js";
 import { useAiChat } from "#/features/ai/hooks/useAiChat";
 import MarkdownView from "#/features/markdown/components/MarkdownView";
-import type { EntityContext } from "#/types/ai";
+import type { AiPageContext, EntityContext } from "#/types/ai";
 import { featureFlags } from "#/utils/featureFlags";
 import { uid } from "#/utils/misc";
 import { usePopup } from "#/utils/usePopup";
-import { actions, field, panel, result } from "./aiPopup.css";
+import { actions, contextToggle, field, panel, result } from "./aiPopup.css";
 
 interface AiPopupProps {
 	open: () => boolean;
@@ -13,6 +14,7 @@ interface AiPopupProps {
 	onInsert: (text: string) => void;
 	onClose: () => void;
 	entity?: EntityContext;
+	context?: () => AiPageContext | undefined;
 }
 
 interface AiPopupElement extends HTMLElement {
@@ -33,8 +35,10 @@ const AiPopup = (props: AiPopupProps) => {
 	let textareaEl!: HTMLTextAreaElement;
 
 	const [prompt, setPrompt] = createSignal("");
-	const { messages, sendMessage, isLoading, clear } = useAiChat({
+	const [includeContext, setIncludeContext] = createSignal(true);
+	const { messages, send, isLoading, clear } = useAiChat({
 		entity: props.entity,
+		context: () => (includeContext() ? props.context?.() : undefined),
 	});
 
 	createEffect(() => {
@@ -87,15 +91,15 @@ const AiPopup = (props: AiPopupProps) => {
 		});
 	});
 
-	const handleGenerate = () => {
+	const handleSend = () => {
 		if (!featureFlags.ai) return;
 
 		const text = prompt().trim();
 		if (!text) return;
-		void sendMessage(text);
+		void send(text);
 	};
 
-	const handleInsert = () => {
+	const handleInsertText = () => {
 		const text = assistantText();
 		if (text) props.onInsert(text);
 	};
@@ -126,10 +130,22 @@ const AiPopup = (props: AiPopupProps) => {
 					onKeyDown={(e) => {
 						if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
 							e.preventDefault();
-							handleGenerate();
+							handleSend();
 						}
 					}}
 				></textarea>
+				<Show when={props.context}>
+					<wa-checkbox
+						class={contextToggle}
+						checked={includeContext()}
+						onChange={(e) =>
+							setIncludeContext((e.currentTarget as WaCheckbox).checked)
+						}
+						title="Sends decrypted page text to the AI provider for this request"
+					>
+						Use this page
+					</wa-checkbox>
+				</Show>
 				<div class={actions}>
 					<Show when={isLoading()}>
 						<wa-button
@@ -138,7 +154,7 @@ const AiPopup = (props: AiPopupProps) => {
 							appearance="outlined"
 							disabled
 						>
-							Generating...
+							Sending...
 						</wa-button>
 					</Show>
 					<Show when={!isLoading()}>
@@ -147,10 +163,10 @@ const AiPopup = (props: AiPopupProps) => {
 							variant="brand"
 							appearance="filled"
 							disabled={!prompt().trim()}
-							onClick={handleGenerate}
+							onClick={handleSend}
 						>
 							<wa-icon slot="start" name="sparkles"></wa-icon>
-							Generate
+							Send
 						</wa-button>
 					</Show>
 				</div>
@@ -163,9 +179,9 @@ const AiPopup = (props: AiPopupProps) => {
 							size="s"
 							variant="neutral"
 							appearance="filled"
-							onClick={handleInsert}
+							onClick={handleInsertText}
 						>
-							Insert
+							Insert text to page
 						</wa-button>
 					</div>
 				</Show>

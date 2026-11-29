@@ -57,8 +57,9 @@ const CardDialog = (props: CardDialogProps) => {
 	const [titleFocused, setTitleFocused] = createSignal(false);
 	const [descFocused, setDescFocused] = createSignal(false);
 
-	const cardComments = useCommentsAdapter(() =>
-		props.isNew ? null : { type: "card" as const, id: props.card.id },
+	const cardComments = useCommentsAdapter(
+		() => (props.isNew ? null : { type: "card" as const, id: props.card.id }),
+		() => props.members,
 	);
 
 	const cardThread = () => cardComments.threads()[0];

@@ -45,6 +45,7 @@ interface MarkdownEditorProps {
 	editable?: boolean;
 	pageId?: string;
 	workspaceId?: string;
+	title?: string;
 	onUpdate?: (markdown: string) => void;
 }
 
@@ -55,15 +56,17 @@ const MarkdownEditor = (props: MarkdownEditorProps) => {
 		"editable",
 		"pageId",
 		"workspaceId",
+		"title",
 		"onUpdate",
 	]);
 
-	const pageComments = useCommentsAdapter(() =>
-		props.pageId ? { type: "page" as const, id: props.pageId } : null,
-	);
-
 	const { members, myRole } = useWorkspaceMembersAdapter(
 		() => props.workspaceId ?? "",
+	);
+
+	const pageComments = useCommentsAdapter(
+		() => (props.pageId ? { type: "page" as const, id: props.pageId } : null),
+		members,
 	);
 
 	const yjs = useYjsDoc({
@@ -73,6 +76,13 @@ const MarkdownEditor = (props: MarkdownEditorProps) => {
 	});
 
 	let instance: Editor | undefined;
+	const currentSelection = () => {
+		if (!instance) return undefined;
+		const { from, to } = instance.state.selection;
+		return from === to
+			? undefined
+			: instance.state.doc.textBetween(from, to, " ");
+	};
 	const slashCommand = useSlashCommand(() => instance);
 	const editorComments = useEditorComments(pageComments);
 	const visibleBubbleToolbarGroups = () =>
@@ -397,6 +407,11 @@ const MarkdownEditor = (props: MarkdownEditorProps) => {
 					onInsert={handleAiInsert}
 					onClose={() => setAiRect(null)}
 					entity={props.pageId ? { type: "page", id: props.pageId } : undefined}
+					context={() => ({
+						title: local.title,
+						content: mdRef,
+						selection: currentSelection(),
+					})}
 				/>
 			</Show>
 

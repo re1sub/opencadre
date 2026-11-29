@@ -10,6 +10,8 @@ export const commentsPanel = style({
 	gap: 0,
 	width: "100%",
 	justifyContent: "space-between",
+	maxWidth: "50dvh",
+	maxHeight: "60dvh",
 });
 
 export const commentsHeader = style({

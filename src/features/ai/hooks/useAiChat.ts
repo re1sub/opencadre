@@ -3,9 +3,10 @@ import {
 	type UIMessage,
 	useChat,
 } from "@tanstack/ai-solid";
-import type { EntityContext } from "#/types/ai";
+import type { AiPageContext, EntityContext } from "#/types/ai";
 import { featureFlags } from "#/utils/featureFlags";
 import { supabase } from "#/utils/supabase";
+import { buildPageContextPrompt } from "../buildPageContext";
 
 const EDGE_FUNCTION_URL = `${import.meta.env.SUPABASE_PUBLIC_URL}/functions/v1/ai-generate`;
 
@@ -16,6 +17,7 @@ const getSessionToken = async (): Promise<string> => {
 
 export interface AiChatOptions {
 	entity?: EntityContext;
+	context?: () => AiPageContext | undefined;
 }
 
 export function useAiChat(options: AiChatOptions = {}) {
@@ -53,5 +55,8 @@ export function useAiChat(options: AiChatOptions = {}) {
 		},
 	});
 
-	return chat;
+	const send = (text: string) =>
+		chat.sendMessage(buildPageContextPrompt(text, options.context?.()));
+
+	return { ...chat, send };
 }

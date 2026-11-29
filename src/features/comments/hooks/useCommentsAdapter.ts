@@ -4,6 +4,7 @@ import { VaultDecryptionError } from "#/features/crypto/errors";
 import { useVault } from "#/features/crypto/VaultProvider";
 import { commentAad, notificationAad } from "#/features/crypto/vault";
 import { useProfile } from "#/features/workspace/hooks/useProfile";
+import type { WorkspaceMember } from "#/features/workspace/types";
 import type { Tables } from "#/types/database";
 import { nowIso } from "#/utils/date";
 import { logActivity } from "#/utils/log";
@@ -30,7 +31,10 @@ const extractMentionIds = (markdown: string): string[] => {
 	return ids;
 };
 
-export function useCommentsAdapter(entity: () => CommentEntity | null) {
+export function useCommentsAdapter(
+	entity: () => CommentEntity | null,
+	members: () => WorkspaceMember[],
+) {
 	const vault = useVault();
 	const { name: ownName } = useProfile();
 
@@ -124,27 +128,6 @@ export function useCommentsAdapter(entity: () => CommentEntity | null) {
 			.single();
 		if (pageError || !pageData) return null;
 		return { workspaceId: pageData.workspace_id, pageId: cardData.page_id };
-	};
-
-	const loadAuthors = async (workspaceId: string) => {
-		const { data, error } = await supabase
-			.from("workspace_members")
-			.select("user_id")
-			.eq("workspace_id", workspaceId);
-		if (error) return;
-
-		const map: Record<string, string> = {};
-		for (const m of data ?? []) {
-			if (!m.user_id) continue;
-			map[m.user_id] = m.user_id.slice(0, 8);
-		}
-
-		const {
-			data: { user },
-		} = await supabase.auth.getUser();
-		if (user) map[user.id] = ownName() || user.id.slice(0, 8);
-
-		setAuthorNames(map);
 	};
 
 	const fetchThreads = async (e: CommentEntity) => {
@@ -300,7 +283,6 @@ export function useCommentsAdapter(entity: () => CommentEntity | null) {
 				const context = await resolveContext(e);
 				if (!context) return;
 				currentWorkspaceId = context.workspaceId;
-				await loadAuthors(context.workspaceId);
 				await fetchThreads(e);
 				await fetchReactions();
 			} catch (err) {
@@ -313,6 +295,17 @@ export function useCommentsAdapter(entity: () => CommentEntity | null) {
 		supabase.auth
 			.getUser()
 			.then(({ data }) => setCurrentUserId(data.user?.id ?? null));
+	});
+
+	createEffect(() => {
+		const map: Record<string, string> = {};
+		for (const member of members()) {
+			if (member.id) map[member.id] = member.name;
+		}
+		const me = currentUserId();
+		const own = ownName();
+		if (me && own) map[me] = own;
+		setAuthorNames(map);
 	});
 
 	const persistThread = (

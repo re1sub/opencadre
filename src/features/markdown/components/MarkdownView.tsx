@@ -33,6 +33,9 @@ const MarkdownView = (props: MarkdownViewProps) => {
 		// Use DOMPurify for hardened sanitization
 		const cleanHtml = DOMPurify.sanitize(html, {
 			ADD_TAGS: ["wa-badge"], // Explicitly allow Web Awesome components
+			// Keep mention links intact so they can be turned into badges below.
+			ALLOWED_URI_REGEXP:
+				/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp):|mention:[0-9a-fA-F-]{36}|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
 		});
 		const template = document.createElement("template");
 		template.innerHTML = cleanHtml;

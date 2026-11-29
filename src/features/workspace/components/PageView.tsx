@@ -28,6 +28,7 @@ const PageView = (props: PageViewProps) => {
 									pageId={id}
 									workspaceId={props.page?.workspaceId}
 									content={props.page?.content ?? ""}
+									title={props.page?.title}
 									onUpdate={(content) => props.onChangeContent?.(id, content)}
 								/>
 							</Suspense>

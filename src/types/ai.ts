@@ -3,3 +3,9 @@ export interface EntityContext {
 	id: string;
 	pageId?: string;
 }
+
+export interface AiPageContext {
+	title?: string;
+	content?: string;
+	selection?: string;
+}

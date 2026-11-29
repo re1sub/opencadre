@@ -145,10 +145,15 @@ const CommentsPanel = (props: CommentsPanelProps) => {
 													label={name()}
 													class={styles.smallAvatar}
 												/>
-												<span class={styles.authorName}>{name()}</span>
-												<span class={styles.quietText}>
-													{formatTimestamp(comment.createdAt)}
-												</span>
+												<div
+													class={styles.commentForm}
+													style={{ gap: "var(--wa-space-xs)" }}
+												>
+													<span class={styles.authorName}>{name()}</span>
+													<span class={styles.quietText}>
+														{formatTimestamp(comment.createdAt)}
+													</span>
+												</div>
 											</div>
 											<Show when={canDelete(comment)}>
 												<wa-button
