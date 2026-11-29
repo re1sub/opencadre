@@ -1,3 +1,17 @@
+# [1.13.0](https://github.com/re1sub/opencadre/compare/v1.12.0...v1.13.0) (2026-11-29)
+
+
+### Bug Fixes
+
+* **edge:** pin ai-generate dependencies and forward threadId ([9112b44](https://github.com/re1sub/opencadre/commit/9112b4449763a14023107b0309990b185d085f11))
+* **home:** degrade gracefully when GitHub releases are unavailable ([66b6228](https://github.com/re1sub/opencadre/commit/66b62287c0eb8253e4b4fc849c1a476a524b2445))
+
+
+### Features
+
+* **app:** add AI page context and fix comment identity ([9887d2e](https://github.com/re1sub/opencadre/commit/9887d2e871d1e64f06d3d0dc1fec737e8f7f9696))
+* **workspace:** seal member display names per workspace ([3933703](https://github.com/re1sub/opencadre/commit/393370374abe480de27fab1dd8d82777193fc662))
+
 # [1.12.0](https://github.com/re1sub/opencadre/compare/v1.11.0...v1.12.0) (2026-11-26)
 
 
