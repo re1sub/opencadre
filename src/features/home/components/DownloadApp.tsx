@@ -14,6 +14,23 @@ import {
 	titleColumn,
 } from "./downloadApp.css";
 
+interface GithubRelease {
+	tag_name: string;
+	assets: { name: string; browser_download_url: string }[];
+}
+
+const fetchReleases = async (): Promise<GithubRelease[] | null> => {
+	try {
+		const response = await fetch(
+			"https://api.github.com/repos/re1sub/opencadre/releases",
+		);
+		if (!response.ok) return null;
+		return (await response.json()) as GithubRelease[];
+	} catch {
+		return null;
+	}
+};
+
 function detectPlatform(): "android" | "mac" | "windows" | "linux" {
 	const ua = navigator.userAgent;
 	if (ua.includes("Android")) return "android";
@@ -28,24 +45,15 @@ async function fetchReleaseData() {
 		return { downloads: [], version: "" };
 	}
 
-	const response = await fetch(
-		"https://api.github.com/repos/re1sub/opencadre/releases",
-	);
+	const releases = await fetchReleases();
+	if (!releases) return { downloads: [], version: "" };
 
-	if (!response.ok) {
-		throw new Error("Failed to fetch releases");
-	}
-
-	const releases = await response.json();
 	// Find the latest release that contains an APK, or fallback to the absolute latest
 	const release =
-		releases.find((r: { assets: { name: string }[] }) =>
-			r.assets.some((a) => a.name.endsWith(".apk")),
-		) || releases[0];
+		releases.find((r) => r.assets.some((a) => a.name.endsWith(".apk"))) ||
+		releases[0];
 
-	if (!release) {
-		throw new Error("No releases found");
-	}
+	if (!release) return { downloads: [], version: "" };
 
 	const assets = release.assets;
 
