@@ -1,6 +1,8 @@
 import { createEffect, createSignal, onCleanup } from "solid-js";
 import { sealInviteLabel } from "#/features/crypto/inviteLabel";
 import { logSecurityEvent } from "#/features/crypto/securityEvents";
+import { useVault } from "#/features/crypto/VaultProvider";
+import { workspaceMemberNameAad } from "#/features/crypto/vault";
 import { featureFlags } from "#/utils/featureFlags";
 import { logActivity } from "#/utils/log";
 import { registerRealtimeHandlers } from "#/utils/realtime/registrar";
@@ -17,22 +19,74 @@ interface WorkspaceMemberRow {
 	role: string;
 	email?: string | null;
 	avatar_url?: string | null;
+	displayName?: string | null;
+}
+
+interface WorkspaceDisplayNameRow {
+	workspace_id?: string | null;
+	user_id?: string | null;
+	display_name_ciphertext?: string | null;
 }
 
 export type InviteStatus = "invited" | "added" | "already-member";
 
-const toMember = (m: WorkspaceMemberRow): WorkspaceMember => ({
-	id: m.user_id ?? m.email ?? "",
-	name: m.email?.trim() || (m.user_id ? m.user_id.slice(0, 8) : "Unknown"),
-	email: m.email ?? "",
-	role: m.role as WorkspaceRole,
-	avatarUrl: m.avatar_url ?? null,
-});
+const fallbackName = (m: Pick<WorkspaceMember, "id" | "email">) =>
+	m.email?.trim() || (m.id ? m.id.slice(0, 8) : "Unknown");
+
+const toMember = (m: WorkspaceMemberRow): WorkspaceMember => {
+	const id = m.user_id ?? m.email ?? "";
+	return {
+		id,
+		name: m.displayName?.trim() || fallbackName({ id, email: m.email ?? "" }),
+		email: m.email ?? "",
+		role: m.role as WorkspaceRole,
+		avatarUrl: m.avatar_url ?? null,
+	};
+};
 
 export function useWorkspaceMembersAdapter(workspaceId: () => string) {
+	const vault = useVault();
 	const [members, setMembers] = createSignal<WorkspaceMember[]>([]);
 	const [myRole, setMyRole] = createSignal<WorkspaceRole>("member");
 	const [meUserId, setMeUserId] = createSignal<string | null>(null);
+
+	const openDisplayName = async (
+		wsId: string,
+		userId: string,
+		sealed: string,
+	) => {
+		try {
+			const name = await vault.openTextSafe(
+				wsId,
+				sealed,
+				workspaceMemberNameAad(wsId, userId),
+				`member-display-name:${userId}`,
+			);
+			return name.trim() || null;
+		} catch {
+			// Fall back to the member's email for names this client cannot open.
+			return null;
+		}
+	};
+
+	const applyDisplayNameRow = async (row: WorkspaceDisplayNameRow) => {
+		const wsId = workspaceId();
+		const userId = row.user_id;
+		if (row.workspace_id !== wsId || !userId) return;
+
+		const name = row.display_name_ciphertext
+			? await openDisplayName(wsId, userId, row.display_name_ciphertext)
+			: null;
+		if (workspaceId() !== wsId) return;
+
+		setMembers((prev) =>
+			prev.map((member) =>
+				member.id === userId
+					? { ...member, name: name ?? fallbackName(member) }
+					: member,
+			),
+		);
+	};
 
 	const unregister = registerRealtimeHandlers("workspace_members", {
 		applyInsert: (row) => {
@@ -51,7 +105,11 @@ export function useWorkspaceMembersAdapter(workspaceId: () => string) {
 			setMembers((prev) =>
 				prev.map((m) =>
 					m.id === mapped.id || (m.email && m.email === mapped.email)
-						? { ...mapped, avatarUrl: mapped.avatarUrl ?? m.avatarUrl }
+						? {
+								...mapped,
+								name: m.name,
+								avatarUrl: mapped.avatarUrl ?? m.avatarUrl,
+							}
 						: m,
 				),
 			);
@@ -70,7 +128,26 @@ export function useWorkspaceMembersAdapter(workspaceId: () => string) {
 		},
 	});
 
+	const unregisterNames = registerRealtimeHandlers("workspace_display_names", {
+		applyInsert: (row) =>
+			void applyDisplayNameRow(row as WorkspaceDisplayNameRow),
+		applyUpdate: (row) =>
+			void applyDisplayNameRow(row as WorkspaceDisplayNameRow),
+		applyDelete: (row) => {
+			const r = row as WorkspaceDisplayNameRow;
+			if (r.workspace_id !== workspaceId() || !r.user_id) return;
+			setMembers((prev) =>
+				prev.map((member) =>
+					member.id === r.user_id
+						? { ...member, name: fallbackName(member) }
+						: member,
+				),
+			);
+		},
+	});
+
 	onCleanup(unregister);
+	onCleanup(unregisterNames);
 
 	const fetchMembers = async (wsId: string) => {
 		const {
@@ -101,10 +178,28 @@ export function useWorkspaceMembersAdapter(workspaceId: () => string) {
 			}
 		}
 
+		const { data: nameRows } = await supabase
+			.from("workspace_display_names")
+			.select("user_id, display_name_ciphertext")
+			.eq("workspace_id", wsId);
+		const displayNameById = new Map<string, string>();
+		for (const row of (nameRows ?? []) as WorkspaceDisplayNameRow[]) {
+			if (!row.user_id || !row.display_name_ciphertext) continue;
+			const name = await openDisplayName(
+				wsId,
+				row.user_id,
+				row.display_name_ciphertext,
+			);
+			if (name) displayNameById.set(row.user_id, name);
+		}
+
 		const mapped: WorkspaceMember[] = rows.map((row) =>
 			toMember({
 				...row,
 				avatar_url: row.user_id ? (avatarById.get(row.user_id) ?? null) : null,
+				displayName: row.user_id
+					? (displayNameById.get(row.user_id) ?? null)
+					: null,
 			}),
 		);
 

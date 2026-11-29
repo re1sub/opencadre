@@ -57,6 +57,7 @@ import { useSidebarResize } from "./hooks/useSidebarResize";
 import { useSwipeDrawer } from "./hooks/useSwipeDrawer";
 import { useTrash } from "./hooks/useTrash";
 import { useWorkspaceAdapter } from "./hooks/useWorkspaceAdapter";
+import { useWorkspaceDisplayNameSync } from "./hooks/useWorkspaceDisplayNameSync";
 import { useWorkspaceMembersAdapter } from "./hooks/useWorkspaceMembersAdapter";
 import type { PageKind } from "./types";
 
@@ -83,6 +84,7 @@ const Workspace = () => {
 	);
 	const trashHook = useTrash(wsHook.setWorkspaces, pagesHook.setAllPages);
 	const membersHook = useWorkspaceMembersAdapter(wsHook.activeWorkspaceId);
+	useWorkspaceDisplayNameSync(wsHook.activeWorkspaceId);
 
 	createEffect(() => {
 		const page = pagesHook.activePage();

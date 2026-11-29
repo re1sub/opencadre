@@ -6,6 +6,7 @@ import {
 	parseEnvelope,
 	sealEnvelope,
 } from "./envelope";
+import { workspaceMemberNameAad } from "./vault";
 
 export interface RotationBatchRow {
 	record_key: string;
@@ -63,6 +64,8 @@ const aadForRow = (row: RotationBatchRow, workspaceId: string): string => {
 				commentId: row.secondary_id ?? "",
 				field: row.field,
 			});
+		case "workspace_display_names":
+			return workspaceMemberNameAad(workspaceId, row.secondary_id ?? "");
 		case "ydocs": {
 			const [entityType, entityId] = (row.secondary_id ?? "").split(":");
 			return aadFor({ kind: "ydoc", entityType, entityId });
@@ -80,6 +83,8 @@ const updateColumn = (row: RotationBatchRow): string => {
 		return row.field === "name" ? "name_ciphertext" : "description_ciphertext";
 	}
 	if (row.table_name === "pages") return "title_ciphertext";
+	if (row.table_name === "workspace_display_names")
+		return "display_name_ciphertext";
 	if (row.table_name === "ydocs") return "state";
 	return "ciphertext";
 };

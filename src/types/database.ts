@@ -1116,6 +1116,42 @@ export type Database = {
 					},
 				];
 			};
+			workspace_display_names: {
+				Row: {
+					created_at: string;
+					display_name_ciphertext: string | null;
+					id: string;
+					updated_at: string;
+					user_id: string;
+					workspace_id: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					created_at?: string;
+					display_name_ciphertext?: string | null;
+					id?: string;
+					updated_at?: string;
+					user_id: string;
+					workspace_id: string;
+				};
+				Update: {
+					created_at?: string;
+					display_name_ciphertext?: string | null;
+					id?: string;
+					updated_at?: string;
+					user_id?: string;
+					workspace_id?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: "workspace_display_names_workspace_id_fkey";
+						columns: ["workspace_id"];
+						isOneToOne: false;
+						referencedRelation: "workspaces";
+						referencedColumns: ["id"];
+					},
+				];
+			};
 			workspace_members: {
 				Row: {
 					created_at: string;

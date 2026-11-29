@@ -71,6 +71,8 @@ export const commentAad = (commentId: string) =>
 export const tagAad = (tagId: string) => aadFor({ kind: "tag", tagId });
 export const workspaceFieldAad = (workspaceId: string, field: string) =>
 	aadFor({ kind: "workspace", workspaceId, field });
+export const workspaceMemberNameAad = (workspaceId: string, userId: string) =>
+	workspaceFieldAad(workspaceId, `member-display-name:${userId}`);
 export const notificationAad = (
 	workspaceId: string,
 	commentId: string,
