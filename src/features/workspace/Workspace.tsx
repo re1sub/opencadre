@@ -395,6 +395,7 @@ const Workspace = () => {
 							if (inNav(e.target) && !inNav(e.relatedTarget))
 								setSidebarHovered(false);
 						}}
+						disable-navigation-toggle={true}
 					>
 						<WorkspaceMainHeader
 							activePage={pagesHook.activePage}
