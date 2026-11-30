@@ -18,12 +18,14 @@ interface WorkspaceMainHeaderProps {
 	sidebarCollapsed: () => boolean;
 	setSidebarCollapsed: (v: boolean | ((prev: boolean) => boolean)) => void;
 	isMobile: () => boolean;
+	useAiDrawer: () => boolean;
 	pageRef: WaPage;
 }
 
 const WorkspaceMainHeader = (props: WorkspaceMainHeaderProps) => {
-	const { toggle: toggleAiAssistant, open: isAiAssistantOpen } =
+	const { toggle: toggleAiAssistant, isOpen: isAiAssistantOpen } =
 		useAiAssistant();
+	const aiAssistantOpen = () => isAiAssistantOpen(props.useAiDrawer());
 	const [desktopContainer, setDesktopContainer] =
 		createSignal<HTMLDivElement>();
 	const [mobileContainer, setMobileContainer] = createSignal<HTMLDivElement>();
@@ -143,10 +145,10 @@ const WorkspaceMainHeader = (props: WorkspaceMainHeaderProps) => {
 			<Show when={featureFlags.ai}>
 				<wa-button
 					appearance="plain"
-					variant={isAiAssistantOpen() ? "brand" : "neutral"}
+					variant={aiAssistantOpen() ? "brand" : "neutral"}
 					aria-label="AI Assistant"
 					aria-controls="ai-assistant-panel"
-					onClick={toggleAiAssistant}
+					onClick={() => toggleAiAssistant(props.useAiDrawer())}
 				>
 					<wa-icon name="sparkles" label="AI Assistant"></wa-icon>
 				</wa-button>

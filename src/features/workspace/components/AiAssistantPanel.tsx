@@ -21,10 +21,11 @@ interface AiAssistantPanelProps {
 }
 
 const AiAssistantPanel = (props: AiAssistantPanelProps) => {
-	const { open, close } = useAiAssistant();
+	const { isOpen, close } = useAiAssistant();
 	const { width, minWidth, maxWidth, onResizePointerDown, onResizeKeyDown } =
 		useAiSidebarResize();
 	const drawer = () => props.useDrawer?.() ?? false;
+	const isPanelOpen = () => isOpen(drawer());
 
 	const customHeader = () => (
 		<div class={header}>
@@ -32,7 +33,7 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 				appearance="plain"
 				variant="neutral"
 				aria-label="Close AI Assistant"
-				onClick={close}
+				onClick={() => close(drawer())}
 				class={closeButton}
 			>
 				<wa-icon name="x" label="Close"></wa-icon>
@@ -96,10 +97,10 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 				<aside
 					id="ai-assistant-panel"
 					slot="aside"
-					class={`${panel} ${open() ? "" : panelClosed}`}
+					class={`${panel} ${isPanelOpen() ? "" : panelClosed}`}
 					aria-label="AI Assistant"
-					aria-hidden={!open()}
-					inert={!open()}
+					aria-hidden={!isPanelOpen()}
+					inert={!isPanelOpen()}
 				>
 					<hr
 						class={aiSidebarResizer}
@@ -109,7 +110,7 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 						aria-valuemin={minWidth}
 						aria-valuemax={maxWidth()}
 						aria-valuenow={width()}
-						tabIndex={open() ? 0 : -1}
+						tabIndex={isPanelOpen() ? 0 : -1}
 						onPointerDown={onResizePointerDown}
 						onKeyDown={onResizeKeyDown}
 					/>
@@ -123,10 +124,10 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 					id="ai-assistant-panel"
 					label="AI Assistant"
 					placement="end"
-					open={open()}
+					open={isPanelOpen()}
 					light-dismiss
 					style={{ "--size": `min(${width()}px, 90vw)` }}
-					on:wa-after-hide={close}
+					on:wa-after-hide={() => close(drawer())}
 				>
 					{content()}
 				</wa-drawer>

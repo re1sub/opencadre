@@ -25,7 +25,7 @@ interface WorkspaceHomeProps {
 }
 
 const WorkspaceHome = (props: WorkspaceHomeProps) => {
-	const { open, setOpen } = useAiAssistant();
+	const { isOpen, setOpen } = useAiAssistant();
 	const showRecent = () => props.recentPages.length > 0;
 	const listToShow = () => (showRecent() ? props.recentPages : props.pages);
 
@@ -34,9 +34,9 @@ const WorkspaceHome = (props: WorkspaceHomeProps) => {
 			featureFlags.ai &&
 			!props.isMobile() &&
 			!props.useAiDrawer() &&
-			!open()
+			!isOpen(false)
 		) {
-			setOpen(true);
+			setOpen(false, true);
 		}
 	});
 

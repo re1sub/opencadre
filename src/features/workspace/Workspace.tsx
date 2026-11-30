@@ -73,8 +73,7 @@ const Workspace = () => {
 	let pageRef!: WaPage;
 	const [pageElement, setPageElement] = createSignal<WaPage>();
 	const pageWidth = useElementWidth(pageElement);
-	const measuredPageWidth = () =>
-		pageWidth() > 0 ? pageWidth() : Number.POSITIVE_INFINITY;
+	const measuredPageWidth = () => (pageWidth() > 0 ? pageWidth() : 0);
 	const isMobile = () => pageWidth() > 0 && pageWidth() < MOBILE_BREAKPOINT;
 
 	const wsHook = useWorkspaceAdapter();
@@ -299,7 +298,7 @@ const Workspace = () => {
 	});
 
 	const { shortcuts } = useShortcuts();
-	const { open: aiAssistantOpen } = useAiAssistant();
+	const { isOpen: isAiAssistantOpen, resetDrawerOpen } = useAiAssistant();
 	const {
 		width: aiSidebarWidth,
 		minWidth: aiSidebarMinWidth,
@@ -311,9 +310,14 @@ const Workspace = () => {
 		measuredPageWidth() - menuWidth() - MIN_PAGE_VIEW_WIDTH;
 	const aiCanDock = () => availableForAi() >= aiSidebarMinWidth;
 	const useAiDrawer = () => !aiCanDock();
+	const aiAssistantOpen = () => isAiAssistantOpen(false);
 
 	createEffect(() => {
 		setAiSidebarMaxWidth(useAiDrawer() ? null : availableForAi());
+	});
+
+	createEffect(() => {
+		if (!useAiDrawer()) resetDrawerOpen();
 	});
 
 	const asideWidth = () => `${aiSidebarWidth()}px`;
@@ -398,6 +402,7 @@ const Workspace = () => {
 							sidebarCollapsed={sidebarCollapsed}
 							setSidebarCollapsed={setSidebarCollapsed}
 							isMobile={isMobile}
+							useAiDrawer={useAiDrawer}
 							pageRef={pageRef}
 						/>
 
