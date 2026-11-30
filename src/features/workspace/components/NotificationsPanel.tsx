@@ -84,7 +84,7 @@ const NotificationsPanel = () => {
 			>
 				<Show when={unreadCount() > 0}>
 					<wa-button
-						size="small"
+						size="s"
 						appearance="plain"
 						onClick={() => markAllRead()}
 						style={{ "margin-bottom": "var(--wa-space-s)" }}
