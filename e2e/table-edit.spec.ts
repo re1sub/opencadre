@@ -70,30 +70,44 @@ test("table rows, columns, and cells can be edited", async ({
 	// The add-column control lives in SimpleTable's horizontally virtualized
 	// header. Scroll its scrollbar to the far right so the header cell mounts,
 	// then click the custom element directly.
-	await page.evaluate(() => {
-		const bar = document.querySelector<HTMLElement>(
-			".st-horizontal-scrollbar-middle",
-		);
-		if (bar) {
-			bar.scrollLeft = bar.scrollWidth;
-			bar.dispatchEvent(new Event("scroll", { bubbles: true }));
-		}
+	const scrollHeadersToEnd = () =>
+		page.evaluate(() => {
+			const bar = document.querySelector<HTMLElement>(
+				".st-horizontal-scrollbar-middle",
+			);
+			if (bar) {
+				bar.scrollLeft = bar.scrollWidth;
+				bar.dispatchEvent(new Event("scroll", { bubbles: true }));
+			}
 
-		for (const selector of [".st-header-main", ".st-body-main"]) {
-			const pane = document.querySelector<HTMLElement>(selector);
-			if (!pane) continue;
-			pane.scrollLeft = pane.scrollWidth;
-			pane.dispatchEvent(new Event("scroll", { bubbles: true }));
-		}
-	});
+			for (const selector of [".st-header-main", ".st-body-main"]) {
+				const pane = document.querySelector<HTMLElement>(selector);
+				if (!pane) continue;
+				pane.scrollLeft = pane.scrollWidth;
+				pane.dispatchEvent(new Event("scroll", { bubbles: true }));
+			}
+		});
 
+	await scrollHeadersToEnd();
 	const addColumn = page.locator("#header-__add_column__ wa-button");
 	await expect(addColumn).toBeVisible();
-	const headerCountBeforeAdd = await headers.count();
+	const accessorsBefore = await headers.evaluateAll((cells) =>
+		cells.map((cell) => cell.getAttribute("data-accessor") ?? ""),
+	);
 	await expect
 		.poll(
 			async () => {
-				if ((await headers.count()) > headerCountBeforeAdd) return true;
+				// A new column is appended past the pane, so it only mounts once the
+				// header is scrolled again; the add-column cell is swapped out in the
+				// same window, which keeps the mounted-cell count flat. Compare the
+				// mounted accessors instead.
+				await scrollHeadersToEnd();
+				const accessors = await headers.evaluateAll((cells) =>
+					cells.map((cell) => cell.getAttribute("data-accessor") ?? ""),
+				);
+				if (accessors.some((accessor) => !accessorsBefore.includes(accessor))) {
+					return true;
+				}
 				const approval = page.locator('wa-dialog[label="Confirm it\'s you"]');
 				if (await approval.isVisible()) {
 					await approval.getByRole("button", { name: "Reject" }).click();
