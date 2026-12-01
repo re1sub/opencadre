@@ -31,6 +31,32 @@ web components, Vanilla Extract CSS (`*.css.ts`), TipTap, @simple-table/solid,
 - Before writing new logic, hooks, utilities, or data access, check the codebase (`src/utils/`, `src/features/*/hooks/`, existing components) for an established approach
 - Reuse existing abstractions (for example, `useLocalStorage` rather than raw `localStorage` inside a component) and only introduce a new pattern when none exists or it doesn't fit
 
+## Code Reuse & Centralization (IMPORTANT)
+
+- Minimize code duplication: avoid copying or reimplementing logic, constants, types, or patterns across components and features.
+- Before adding new code, look for existing implementations that can be reused or extended.
+- Proactively propose centralized solutions when logic is shared or likely to be reused:
+  - **Hooks (`hooks/`)**: shared stateful logic, lifecycle management, subscriptions, and reusable behavior.
+  - **Constants (`constants/`)**: shared configuration, labels, default values, enums, mappings, and static metadata.
+  - **Utilities (`src/utils/`)**: generic, stateless helper functions.
+  - **Types (`types.ts`)**: shared interfaces, type definitions, and domain models.
+  - **Shared components**: reusable UI patterns rather than duplicated markup and behavior.
+- Keep a single source of truth for shared logic and configuration.
+- Avoid premature abstraction: don't create generic helpers or abstractions for one-off code without a clear reuse benefit.
+- When duplication exists, prefer refactoring toward a centralized implementation rather than introducing another copy.
+- When a centralized abstraction could improve maintainability, suggest the approach before implementing it.
+- Keep abstractions appropriately scoped: feature-specific logic belongs within its feature; genuinely cross-feature logic belongs in shared locations.
+- Prefer extending existing hooks, utilities, and constants over creating near-duplicates with slightly different APIs.
+
+## Communication (IMPORTANT)
+
+- Keep comments, explanations, and responses minimal.
+- Include only necessary and relevant information.
+- Avoid redundant comments, obvious explanations, and unnecessary documentation.
+- In code, add comments only when they clarify non-obvious logic, decisions, or edge cases.
+- Prefer concise, self-explanatory code over explanatory comments.
+- Do not add comments that simply restate what the code does.
+
 ## Component Convention (IMPORTANT)
 
 - Write components as: `const Component = (props) => { ... };` then
