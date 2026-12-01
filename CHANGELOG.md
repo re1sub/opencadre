@@ -1,3 +1,21 @@
+# [1.14.0](https://github.com/re1sub/opencadre/compare/v1.13.0...v1.14.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **crypto:** scope device link refresh and prune expired requests ([d9f3e6b](https://github.com/re1sub/opencadre/commit/d9f3e6bfd6dec31787e434b357f8e07b3699891c))
+* **notifications:** use valid button size token ([184c021](https://github.com/re1sub/opencadre/commit/184c021f0e72179db8e396fab6b57e15ccac133e))
+* **workspace:** initialize wa-page navigation toggle state ([02ab7c6](https://github.com/re1sub/opencadre/commit/02ab7c63e6257990bd027bc77a755b31735f2382))
+* **workspace:** keep the newest page row when realtime echoes overlap ([119acb5](https://github.com/re1sub/opencadre/commit/119acb5f323b2a064e03b8f72b2fed34f9ab13c7))
+* **workspace:** separate AI assistant drawer and docked state ([3e16dbc](https://github.com/re1sub/opencadre/commit/3e16dbca0d2f13e034f532b30e9985f938c72f29))
+* **workspace:** stop the page title fighting edits ([e243a90](https://github.com/re1sub/opencadre/commit/e243a905647dc8211ee8120fb4c66b6f75e6ce11))
+
+
+### Features
+
+* **ai:** add workspace assistant tools and sidebar ([803e09c](https://github.com/re1sub/opencadre/commit/803e09cd6d2fb87aa72cbca4ff744201d9a71bf7))
+* **ai:** persist workspace context setting in user settings ([76fe9ed](https://github.com/re1sub/opencadre/commit/76fe9ede3a34dfdbf902cddd5af847eda49b815a))
+
 # [1.13.0](https://github.com/re1sub/opencadre/compare/v1.12.0...v1.13.0) (2026-11-29)
 
 
