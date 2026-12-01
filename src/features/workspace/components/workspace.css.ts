@@ -2,8 +2,19 @@ import { globalStyle, style } from "@vanilla-extract/css";
 
 export const page = style({
 	touchAction: "pan-y",
+	height: "100dvh",
+	maxHeight: "100dvh",
+	overflow: "hidden",
 	selectors: {
+		"&::part(base)": {
+			height: "100%",
+			minHeight: 0,
+			overflow: "hidden",
+		},
 		"&::part(body)": {
+			height: "100%",
+			minHeight: 0,
+			overflow: "hidden",
 			transition: "grid-template-columns 0.2s ease-in-out",
 		},
 		"&::part(drawer)": {
@@ -12,10 +23,19 @@ export const page = style({
 				"--size": "20rem",
 			},
 		},
+		"&::part(main)": {
+			height: "100%",
+			minHeight: 0,
+			overflow: "hidden",
+		},
 		"&::part(main-header)": {
 			position: "sticky",
 			top: 0,
 			zIndex: 100,
+		},
+		"&::part(main-content)": {
+			minHeight: 0,
+			overflow: "hidden",
 		},
 	},
 });
@@ -103,6 +123,7 @@ export const navHeader = style({
 	flexDirection: "row",
 	gap: 0,
 	overflowX: "hidden",
+	padding: "0",
 });
 
 export const navFooter = style({
@@ -111,14 +132,6 @@ export const navFooter = style({
 	gap: "var(--wa-space-xs)",
 	width: "100%",
 	overflowX: "hidden",
-});
-
-export const workspaceTrigger = style({
-	selectors: {
-		"&::part(button)": {
-			padding: "var(--wa-space-l) var(--wa-space-xs)",
-		},
-	},
 });
 
 export const closeSidebarButton = style({
@@ -220,6 +233,9 @@ export const addPageGroup = style({
 export const mainContent = style({
 	position: "relative",
 	padding: "var(--wa-space-xl)",
+	height: "100%",
+	minHeight: 0,
+	overflow: "auto",
 	paddingRight: "calc(env(safe-area-inset-right, 0px) + var(--wa-space-xl))",
 	paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + var(--wa-space-xl))",
 	paddingLeft: "calc(env(safe-area-inset-left, 0px) + var(--wa-space-xl))",

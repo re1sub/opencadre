@@ -34,12 +34,7 @@ const EMPTY_TABLE_CONTENT = {
 		label: `Column ${i}`,
 		width: 200,
 	})),
-	rows: [1, 2, 3].map((i) => ({
-		id: `row_${i}`,
-		col_1: "",
-		col_2: "",
-		col_3: "",
-	})),
+	rows: [],
 } satisfies Json;
 
 const DEFAULT_CONTENT: Record<PageKind, Json> = {

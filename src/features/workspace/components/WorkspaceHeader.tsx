@@ -6,7 +6,6 @@ import {
 	navHeader,
 	workspaceItem,
 	workspaceName,
-	workspaceTrigger,
 } from "./workspace.css";
 
 interface WorkspaceHeaderProps {
@@ -38,13 +37,12 @@ const WorkspaceHeader = (props: WorkspaceHeaderProps) => {
 							variant="neutral"
 							appearance="plain"
 							with-caret
-							class={workspaceTrigger}
 						>
 							<wa-avatar
 								initials={getInitials(active().name)}
 								label={active().name}
 								slot="start"
-								style={{ "--size": "2rem" }}
+								style={{ "--size": "1.5rem" }}
 							></wa-avatar>
 							<span class={workspaceName}>{active().name}</span>
 						</wa-button>
@@ -53,7 +51,6 @@ const WorkspaceHeader = (props: WorkspaceHeaderProps) => {
 							{(workspace) => (
 								<wa-dropdown-item
 									value={workspace.id}
-									type="checkbox"
 									checked={workspace.id === active().id}
 									class={workspaceItem}
 									style={{

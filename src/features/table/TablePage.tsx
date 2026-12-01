@@ -15,6 +15,7 @@ import {
 } from "solid-js";
 import "@simple-table/solid/styles.css";
 import * as Y from "yjs";
+import { registerPageToolController } from "#/features/ai/pageToolBridge";
 import EditableHeader from "#/features/table/components/EditableHeader";
 import { RowActions } from "#/features/table/components/RowActions";
 import { TableToolbar } from "#/features/table/components/TableToolbar";
@@ -30,6 +31,7 @@ import type {
 } from "#/features/table/types";
 import ConfirmDialog from "#/features/ui/ConfirmDialog";
 import { useTheme } from "#/theme/ThemeProvider";
+import { uid } from "#/utils/misc";
 import { useDebouncedPush } from "#/utils/realtime/useDebouncedPush";
 import { toSlug } from "#/utils/string";
 import type { YjsUpdateOrigin } from "#/utils/yjs/types";
@@ -168,6 +170,232 @@ const TablePage = (props: TablePageProps) => {
 			}
 		});
 	};
+
+	createEffect(() => {
+		const pageId = props.pageId;
+		const doc = yjs.doc();
+		if (!pageId || !doc) return;
+
+		const findTableColumn = (reference: string) =>
+			columns().find(
+				(column) =>
+					String(column.accessor) === reference ||
+					String(column.accessor).toLowerCase() === reference.toLowerCase() ||
+					(column.label ?? "").toLowerCase() === reference.toLowerCase(),
+			);
+
+		const columnNotFound = (reference: string) => ({
+			ok: false as const,
+			error: `No column named "${reference}". Columns: ${
+				columns()
+					.map((column) => column.label || column.accessor)
+					.join(", ") || "none"
+			}.`,
+		});
+
+		const unregister = registerPageToolController({
+			pageId,
+			kind: "table",
+			mutate: (mutation) => {
+				if (mutation.type === "table.addColumn") {
+					const existing = new Set(
+						columns().map((column) => String(column.accessor)),
+					);
+					let nextNumber = columns().length + 1;
+					let accessor = `col_${nextNumber}`;
+					while (existing.has(accessor)) {
+						nextNumber += 1;
+						accessor = `col_${nextNumber}`;
+					}
+
+					mutateTableDoc(doc, ({ colOrder, colsMap, rowOrder, rowsMap }) => {
+						const columnMap = new Y.Map<string | number>();
+						columnMap.set("accessor", accessor);
+						columnMap.set("label", mutation.label);
+						columnMap.set("width", 200);
+						colsMap.set(accessor, columnMap);
+						colOrder.insert(colOrder.length, [accessor]);
+
+						for (const rowId of rowOrder) {
+							const rowMap = rowsMap.get(rowId);
+							if (rowMap) rowMap.set(accessor, "");
+						}
+					});
+
+					return {
+						ok: true as const,
+						message: `Added column "${mutation.label}".`,
+					};
+				}
+
+				if (mutation.type === "table.addRow") {
+					const tableColumns = columns();
+					const rowId = uid();
+
+					const valueFor = (accessor: string, label: string): string => {
+						const keys = Object.keys(mutation.values);
+						const key = keys.find(
+							(candidate) =>
+								candidate === accessor ||
+								candidate.toLowerCase() === accessor.toLowerCase() ||
+								(label !== "" &&
+									candidate.toLowerCase() === label.toLowerCase()),
+						);
+						return key ? (mutation.values[key] ?? "") : "";
+					};
+
+					mutateTableDoc(doc, ({ rowOrder, rowsMap, colOrder }) => {
+						const rowMap = new Y.Map<CellValue>();
+						for (let index = 0; index < colOrder.length; index++) {
+							const accessor = colOrder.get(index);
+							const column = tableColumns.find(
+								(entry) => String(entry.accessor) === accessor,
+							);
+							rowMap.set(
+								accessor,
+								column ? valueFor(accessor, column.label ?? "") : "",
+							);
+						}
+						rowsMap.set(rowId, rowMap);
+						rowOrder.insert(rowOrder.length, [rowId]);
+					});
+
+					return { ok: true as const, message: "Added a row to the table." };
+				}
+
+				if (mutation.type === "table.updateRow") {
+					const row = rows().find((entry) => entry.id === mutation.rowId);
+					if (!row) {
+						return {
+							ok: false as const,
+							error: `No row with id "${mutation.rowId}". Read the table to get row ids.`,
+						};
+					}
+
+					const updates: Array<[string, string]> = [];
+					for (const [key, value] of Object.entries(mutation.values)) {
+						const column = findTableColumn(key);
+						if (!column) return columnNotFound(key);
+						updates.push([String(column.accessor), value]);
+					}
+
+					mutateTableDoc(doc, ({ rowsMap }) => {
+						const rowMap = rowsMap.get(mutation.rowId);
+						if (!rowMap) return;
+						for (const [accessor, value] of updates) {
+							rowMap.set(accessor, value);
+						}
+					});
+
+					return {
+						ok: true as const,
+						message: `Updated ${updates.length} ${
+							updates.length === 1 ? "cell" : "cells"
+						} in row ${mutation.rowId}.`,
+					};
+				}
+
+				if (mutation.type === "table.deleteRows") {
+					const existing = new Set(rows().map((row) => row.id));
+					const rowIds = mutation.rowIds.filter((rowId) => existing.has(rowId));
+					if (rowIds.length === 0) {
+						return {
+							ok: false as const,
+							error:
+								"None of those row ids are in this table. Read the table to get row ids.",
+						};
+					}
+
+					actions.deleteRows(rowIds);
+
+					return {
+						ok: true as const,
+						message: `Deleted ${rowIds.length} ${
+							rowIds.length === 1 ? "row" : "rows"
+						}.`,
+					};
+				}
+
+				if (mutation.type === "table.clearRows") {
+					const rowIds = rows().map((row) => row.id);
+					if (rowIds.length === 0) {
+						return {
+							ok: true as const,
+							message: "The table already has no rows.",
+						};
+					}
+
+					mutateTableDoc(doc, ({ rowOrder, rowsMap }) => {
+						rowOrder.delete(0, rowOrder.length);
+						for (const rowId of rowIds) rowsMap.delete(rowId);
+					});
+					setSelectedRows(new Set<string>());
+					tableApi?.clearRowSelection();
+
+					return {
+						ok: true as const,
+						message: `Deleted ${rowIds.length} ${
+							rowIds.length === 1 ? "row" : "rows"
+						} from the table.`,
+					};
+				}
+
+				if (mutation.type === "table.renameColumn") {
+					const column = findTableColumn(mutation.column);
+					if (!column) return columnNotFound(mutation.column);
+
+					const accessor = String(column.accessor);
+					mutateTableDoc(doc, ({ colsMap }) => {
+						const columnMap = colsMap.get(accessor);
+						if (columnMap) columnMap.set("label", mutation.newLabel);
+					});
+
+					return {
+						ok: true as const,
+						message: `Renamed column "${column.label || accessor}" to "${mutation.newLabel}".`,
+					};
+				}
+
+				if (mutation.type === "table.deleteColumn") {
+					const column = findTableColumn(mutation.column);
+					if (!column) return columnNotFound(mutation.column);
+
+					actions.deleteColumnDef(column);
+
+					return {
+						ok: true as const,
+						message: `Deleted column "${column.label || column.accessor}".`,
+					};
+				}
+
+				if (mutation.type === "table.moveColumn") {
+					const column = findTableColumn(mutation.column);
+					if (!column) return columnNotFound(mutation.column);
+
+					const accessor = String(column.accessor);
+					mutateTableDoc(doc, ({ colOrder }) => {
+						const currentIndex = colOrder.toArray().indexOf(accessor);
+						if (currentIndex === -1) return;
+						colOrder.delete(currentIndex, 1);
+						const newIndex = Math.max(
+							0,
+							Math.min(mutation.position, colOrder.length),
+						);
+						colOrder.insert(newIndex, [accessor]);
+					});
+
+					return {
+						ok: true as const,
+						message: `Moved column "${column.label || accessor}" to position ${mutation.position}.`,
+					};
+				}
+
+				return { ok: false as const, error: "Unsupported table action." };
+			},
+		});
+
+		onCleanup(unregister);
+	});
 
 	const buildColumns = (saved: SerializedColumn[]): SolidColumnDef<GridRow>[] =>
 		saved.map((col) => makeColumnDef(col.accessor, col.label, col.width));

@@ -727,6 +727,7 @@ export function useKanbanBoardAdapter(options: UseKanbanBoardAdapterOptions) {
 
 	return {
 		columns,
+		doc: yjs.doc,
 		loaded: yjs.loaded,
 		cardDialog,
 		setCardDialog,

@@ -9,3 +9,18 @@ export interface AiPageContext {
 	content?: string;
 	selection?: string;
 }
+
+export interface AiWorkspacePageContext {
+	id?: string;
+	title: string;
+	kind: "markdown" | "kanban" | "table";
+	content: string;
+	current?: boolean;
+	updatedAt?: string;
+}
+
+export interface AiWorkspaceContext {
+	kind: "workspace";
+	workspaceName?: string;
+	pages: AiWorkspacePageContext[];
+}

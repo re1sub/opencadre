@@ -1,6 +1,7 @@
 import type WaPage from "@awesome.me/webawesome/dist/components/page/page.js";
 import { useNavigate } from "@solidjs/router";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import type { WorkspaceToolsContext } from "#/features/ai/tools/createWorkspaceTools";
 import { useAuth } from "#/features/auth/AuthContext";
 import DeviceLinkApproval from "#/features/crypto/DeviceLinkApproval";
 import {
@@ -9,8 +10,10 @@ import {
 } from "#/features/crypto/decryptionErrors";
 import VaultGate from "#/features/crypto/VaultGate";
 import { useVault } from "#/features/crypto/VaultProvider";
+import { useWorkspaceTagsAdapter } from "#/features/tags/hooks/useWorkspaceTagsAdapter";
 import ConfirmDialog from "#/features/ui/ConfirmDialog";
 import EditableText from "#/features/ui/EditableText";
+import type { AiWorkspaceContext } from "#/types/ai";
 import { featureFlags } from "#/utils/featureFlags";
 import { useDebouncedPush } from "#/utils/realtime/useDebouncedPush";
 import { useWorkspaceRealtime } from "#/utils/realtime/useWorkspaceRealtime";
@@ -44,7 +47,6 @@ import {
 	securityBanner,
 	sidebarResizer,
 } from "./components/workspace.css";
-
 import { PAGE_KIND_LOADERS } from "./constants/pageViewLoaders";
 import { PAGE_TEMPLATES } from "./constants/templates";
 import { useAiAssistant } from "./hooks/useAiAssistant";
@@ -83,6 +85,7 @@ const Workspace = () => {
 	);
 	const trashHook = useTrash(wsHook.setWorkspaces, pagesHook.setAllPages);
 	const membersHook = useWorkspaceMembersAdapter(wsHook.activeWorkspaceId);
+	const tagsHook = useWorkspaceTagsAdapter(wsHook.activeWorkspaceId);
 	useWorkspaceDisplayNameSync(wsHook.activeWorkspaceId);
 
 	createEffect(() => {
@@ -304,6 +307,7 @@ const Workspace = () => {
 		minWidth: aiSidebarMinWidth,
 		setMaxWidth: setAiSidebarMaxWidth,
 	} = useAiSidebarResize();
+	const [aiMaximized, setAiMaximized] = createSignal(false);
 	useNotifications();
 
 	const availableForAi = () =>
@@ -311,6 +315,46 @@ const Workspace = () => {
 	const aiCanDock = () => availableForAi() >= aiSidebarMinWidth;
 	const useAiDrawer = () => !aiCanDock();
 	const aiAssistantOpen = () => isAiAssistantOpen(false);
+	const aiWorkspaceContext = (): AiWorkspaceContext => ({
+		kind: "workspace",
+		workspaceName: wsHook.activeWorkspace()?.name,
+		pages: pagesHook.activePages().map((page) => ({
+			id: page.id,
+			title: page.title,
+			kind: page.kind,
+			content: page.content,
+			current: page.id === pagesHook.activePageId(),
+			updatedAt: page.updatedAt,
+		})),
+	});
+	const aiToolContext = (): WorkspaceToolsContext => ({
+		workspaceId: () => wsHook.activeWorkspaceId(),
+		pages: () => pagesHook.activePages(),
+		activePageId: () => pagesHook.activePageId(),
+		vault,
+		tags: tagsHook.tags,
+		members: membersHook.members,
+		addPage: (kind, title, content) =>
+			pagesHook.addPage(
+				kind,
+				content === undefined ? { title } : { title, content },
+			),
+		reorderPage: async (pageId, position) => {
+			await pagesHook.reorderPages(pageId, position);
+		},
+		openPage: (pageId, options) => {
+			navigate(
+				`/workspace/p/${pageId}${
+					options?.cardId ? `?c=${encodeURIComponent(options.cardId)}` : ""
+				}`,
+			);
+		},
+		renamePage: async (pageId, title) => {
+			pagesHook.renamePage(pageId, title);
+			await pagesHook.persistPageTitle(pageId, title);
+		},
+		deletePage: handleDeletePage,
+	});
 
 	createEffect(() => {
 		setAiSidebarMaxWidth(useAiDrawer() ? null : availableForAi());
@@ -384,7 +428,11 @@ const Workspace = () => {
 						style={{
 							"--menu-width": `${menuWidth()}px`,
 							"--aside-width":
-								!useAiDrawer() && aiAssistantOpen() ? asideWidth() : "0px",
+								!useAiDrawer() && aiAssistantOpen()
+									? aiMaximized()
+										? "100vw"
+										: asideWidth()
+									: "0px",
 						}}
 						// @ts-expect-error: WA doesn't include onPointerOver/Out types
 						onPointerOver={(e: PointerEvent) => {
@@ -526,13 +574,12 @@ const Workspace = () => {
 											? "var(--wa-color-surface-border)"
 											: "",
 									height: sidebarCollapsed() ? "50vh" : "100vh",
-									top: sidebarCollapsed()
-										? "50%"
-										: "calc(var(--main-header-height) * -1)",
+									top: sidebarCollapsed() ? "50%" : "0",
+									left: "var(--menu-width)",
 									width: sidebarCollapsed() ? "6px" : "3px",
 									"border-radius": sidebarCollapsed() ? "0 5px 5px 0" : "",
 									transform: sidebarCollapsed() ? "translateY(-50%)" : "",
-									position: sidebarCollapsed() ? "fixed" : "absolute",
+									position: "fixed",
 									cursor: sidebarCollapsed() ? "auto" : "col-resize",
 									"z-index": sidebarCollapsed() ? 1 : 100,
 								}}
@@ -617,7 +664,13 @@ const Workspace = () => {
 						</main>
 
 						<Show when={featureFlags.ai}>
-							<AiAssistantPanel useDrawer={useAiDrawer} />
+							<AiAssistantPanel
+								useDrawer={useAiDrawer}
+								context={aiWorkspaceContext}
+								toolContext={aiToolContext}
+								maximized={aiMaximized}
+								onMaximizedChange={setAiMaximized}
+							/>
 						</Show>
 
 						<Show when={keyMissing()}>

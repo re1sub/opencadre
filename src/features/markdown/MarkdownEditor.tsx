@@ -13,6 +13,7 @@ import {
 } from "solid-js";
 import { Motion } from "solid-motionone";
 import AiPopup from "#/features/ai/components/AiPopup";
+import { registerPageToolController } from "#/features/ai/pageToolBridge";
 import { useCommentsAdapter } from "#/features/comments/hooks/useCommentsAdapter";
 import {
 	COMMENT_MARK_NAME,
@@ -321,6 +322,27 @@ const MarkdownEditor = (props: MarkdownEditorProps) => {
 				},
 			},
 		};
+
+		if (local.pageId) {
+			const editorInstance = instance;
+			const unregister = registerPageToolController({
+				pageId: local.pageId,
+				kind: "markdown",
+				mutate: (mutation) => {
+					if (mutation.type !== "markdown.replace") {
+						return { ok: false as const, error: "Unsupported page action." };
+					}
+
+					editorInstance.chain().focus().selectAll().deleteSelection().run();
+					if (mutation.content.trim()) {
+						insertMarkdown(editorInstance, mutation.content);
+					}
+
+					return { ok: true as const, message: "Rewrote the page content." };
+				},
+			});
+			onCleanup(unregister);
+		}
 
 		instance.on("transaction", bumpToolbar);
 		instance.on("selectionUpdate", bumpToolbar);
