@@ -1050,6 +1050,7 @@ export type Database = {
 			};
 			user_settings: {
 				Row: {
+					ai_include_context: boolean;
 					created_at: string;
 					notifications: Json | null;
 					shortcuts: NonNullable<Json>;
@@ -1058,6 +1059,7 @@ export type Database = {
 				};
 				ComputedFields: never;
 				Insert: {
+					ai_include_context?: boolean;
 					created_at?: string;
 					notifications?: Json | null;
 					shortcuts?: NonNullable<Json>;
@@ -1065,6 +1067,7 @@ export type Database = {
 					user_id: string;
 				};
 				Update: {
+					ai_include_context?: boolean;
 					created_at?: string;
 					notifications?: Json | null;
 					shortcuts?: NonNullable<Json>;

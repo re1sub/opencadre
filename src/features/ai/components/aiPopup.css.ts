@@ -26,12 +26,6 @@ export const field = style({
 	outline: "none",
 });
 
-export const contextToggle = style({
-	marginTop: "var(--wa-space-2xs)",
-	fontSize: "var(--wa-font-size-sm)",
-	color: "var(--wa-color-text-quiet)",
-});
-
 export const actions = style({
 	display: "flex",
 	gap: "var(--wa-space-2xs)",

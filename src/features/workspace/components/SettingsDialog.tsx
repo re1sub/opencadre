@@ -5,6 +5,7 @@ import { canManageMembers } from "../constants/roles";
 import { useWorkspaceMembersAdapter } from "../hooks/useWorkspaceMembersAdapter";
 import type { Page, PageKind, Workspace } from "../types";
 import SettingsActivitySection from "./SettingsActivitySection";
+import SettingsAISection from "./SettingsAISection";
 import SettingsGeneralSection from "./SettingsGeneralSection";
 import SettingsKeyboardSection from "./SettingsKeyboardSection";
 import SettingsMembersSection from "./SettingsMembersSection";
@@ -25,6 +26,7 @@ import {
 
 export type SettingsSection =
 	| "general"
+	| "ai"
 	| "workspace"
 	| "members"
 	| "keyboard"
@@ -60,6 +62,7 @@ const SECTIONS: {
 	icon: string;
 }[] = [
 	{ value: "general", label: "General", icon: "settings" },
+	{ value: "ai", label: "AI", icon: "sparkles" },
 	{ value: "workspace", label: "Workspace", icon: "briefcase" },
 	{ value: "members", label: "Members", icon: "users" },
 	{ value: "keyboard", label: "Keyboard", icon: "keyboard" },
@@ -133,6 +136,10 @@ const SettingsDialog = (props: SettingsDialogProps) => {
 
 					<Show when={section() === "general"}>
 						<SettingsGeneralSection />
+					</Show>
+
+					<Show when={section() === "ai"}>
+						<SettingsAISection />
 					</Show>
 
 					<Show when={section() === "workspace"}>

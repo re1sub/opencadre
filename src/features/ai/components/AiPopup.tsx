@@ -1,12 +1,12 @@
-import type WaCheckbox from "@awesome.me/webawesome/dist/components/checkbox/checkbox.js";
 import { createEffect, createSignal, Show } from "solid-js";
 import { useAiChat } from "#/features/ai/hooks/useAiChat";
+import { useAiSettings } from "#/features/ai/hooks/useAiSettings";
 import MarkdownView from "#/features/markdown/components/MarkdownView";
 import type { AiPageContext, EntityContext } from "#/types/ai";
 import { featureFlags } from "#/utils/featureFlags";
 import { uid } from "#/utils/misc";
 import { usePopup } from "#/utils/usePopup";
-import { actions, contextToggle, field, panel, result } from "./aiPopup.css";
+import { actions, field, panel, result } from "./aiPopup.css";
 
 interface AiPopupProps {
 	open: () => boolean;
@@ -35,7 +35,7 @@ const AiPopup = (props: AiPopupProps) => {
 	let textareaEl!: HTMLTextAreaElement;
 
 	const [prompt, setPrompt] = createSignal("");
-	const [includeContext, setIncludeContext] = createSignal(true);
+	const { includeContext } = useAiSettings();
 	const { messages, send, isLoading, clear } = useAiChat({
 		entity: props.entity,
 		context: () => (includeContext() ? props.context?.() : undefined),
@@ -134,18 +134,6 @@ const AiPopup = (props: AiPopupProps) => {
 						}
 					}}
 				></textarea>
-				<Show when={props.context}>
-					<wa-checkbox
-						class={contextToggle}
-						checked={includeContext()}
-						onChange={(e) =>
-							setIncludeContext((e.currentTarget as WaCheckbox).checked)
-						}
-						title="Sends decrypted page text to the AI provider for this request"
-					>
-						Use this page
-					</wa-checkbox>
-				</Show>
 				<div class={actions}>
 					<Show when={isLoading()}>
 						<wa-button

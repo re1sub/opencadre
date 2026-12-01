@@ -1,11 +1,10 @@
-import type WaCheckbox from "@awesome.me/webawesome/dist/components/checkbox/checkbox.js";
 import { Show } from "solid-js";
+import { useAiSettings } from "#/features/ai/hooks/useAiSettings";
 import {
 	composerBox,
 	composerFooter,
 	composerInput,
 	composerTextarea,
-	contextToggle,
 	disclaimer,
 	sendButton,
 	sendingText,
@@ -16,30 +15,14 @@ interface AiAssistantComposerProps {
 	onPromptChange: (value: string) => void;
 	onSend: () => void;
 	isLoading: boolean;
-	showContext: boolean;
-	includeContext: boolean;
-	onIncludeContextChange: (checked: boolean) => void;
 }
 
 const AiAssistantComposer = (props: AiAssistantComposerProps) => {
+	const { includeContext } = useAiSettings();
 	return (
 		<div slot="footer" class={composerFooter}>
 			<div class={composerBox}>
 				<div class={composerInput}>
-					<Show when={props.showContext}>
-						<wa-checkbox
-							class={contextToggle}
-							checked={props.includeContext}
-							onChange={(e) =>
-								props.onIncludeContextChange(
-									(e.currentTarget as WaCheckbox).checked,
-								)
-							}
-							title="Sends decrypted page titles and content from this workspace to the configured AI provider for each request"
-						>
-							Include workspace context
-						</wa-checkbox>
-					</Show>
 					<wa-textarea
 						autofocus
 						class={composerTextarea}
@@ -85,6 +68,13 @@ const AiAssistantComposer = (props: AiAssistantComposerProps) => {
 			</div>
 			<p class={disclaimer}>
 				AI can make mistakes. Verify important information.
+				<br />
+				<Show when={!includeContext()}>
+					<p class={disclaimer} style="color: var(--wa-color-brand)">
+						Workspace context is currently disabled. <br />
+						To include it, go to Settings &gt; AI.
+					</p>
+				</Show>
 			</p>
 		</div>
 	);

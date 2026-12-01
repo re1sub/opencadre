@@ -16,6 +16,10 @@ const assistantState = vi.hoisted(() => ({
 	setOpen: undefined as undefined | ((value: boolean) => void),
 }));
 
+const aiSettingsState = vi.hoisted(() => ({
+	setIncludeContext: undefined as undefined | ((value: boolean) => void),
+}));
+
 const chatState = vi.hoisted(() => ({
 	addToolApprovalResponse: vi.fn(),
 	clear: vi.fn(),
@@ -82,6 +86,19 @@ vi.mock("#/features/markdown/components/MarkdownView", () => ({
 	default: (props: { text: string }) => <div data-markdown>{props.text}</div>,
 }));
 
+vi.mock("#/features/ai/hooks/useAiSettings", async () => {
+	const { createSignal } = await import("solid-js");
+	const [includeContext, setIncludeContext] = createSignal(false);
+	aiSettingsState.setIncludeContext = setIncludeContext;
+
+	return {
+		useAiSettings: () => ({
+			includeContext,
+			setIncludeContext: (value: boolean) => setIncludeContext(value),
+		}),
+	};
+});
+
 vi.mock("../hooks/useAiAssistant", async () => {
 	const { createSignal } = await import("solid-js");
 	const [isOpen, setOpen] = createSignal(true);
@@ -115,7 +132,6 @@ vi.mock("./aiAssistantPanel.css", () => ({
 	composerFooter: "composerFooter",
 	composerInput: "composerInput",
 	composerTextarea: "composerTextarea",
-	contextToggle: "contextToggle",
 	copyButton: "copyButton",
 	disclaimer: "disclaimer",
 	editActions: "editActions",
@@ -203,6 +219,7 @@ beforeEach(() => {
 	assistantState.close.mockClear();
 	chatState.addToolApprovalResponse.mockClear();
 	assistantState.setOpen?.(true);
+	aiSettingsState.setIncludeContext?.(false);
 	chatState.clear.mockClear();
 	chatState.isLoading = false;
 	chatState.messages = [];
@@ -255,34 +272,26 @@ describe("AiAssistantPanel", () => {
 		expect(container.textContent).not.toContain("Write a summary");
 	});
 
-	it("keeps workspace context opt-in", () => {
+	it("sends workspace context only when the setting is enabled", () => {
 		const { container } = renderPanel(workspaceContext);
 
 		expect(chatState.options?.context?.()).toBeUndefined();
-		expect(container.textContent).toContain("Include workspace context");
+		expect(container.querySelector("wa-checkbox")).toBeNull();
 
-		const checkbox = container.querySelector("wa-checkbox") as HTMLElement & {
-			checked: boolean;
-		};
-		checkbox.checked = true;
-		fireEvent.change(checkbox, { target: { checked: true } });
+		aiSettingsState.setIncludeContext?.(true);
 
 		expect(chatState.options?.context?.()).toEqual(workspaceContext());
 	});
 
-	it("resets workspace context consent when the panel closes", () => {
-		const { container } = renderPanel(workspaceContext);
-		const checkbox = container.querySelector("wa-checkbox") as HTMLElement & {
-			checked: boolean;
-		};
-		checkbox.checked = true;
-		fireEvent.change(checkbox, { target: { checked: true } });
+	it("keeps workspace context enabled when the panel closes", () => {
+		aiSettingsState.setIncludeContext?.(true);
+		renderPanel(workspaceContext);
 
 		expect(chatState.options?.context?.()).toEqual(workspaceContext());
 
 		assistantState.setOpen?.(false);
 
-		expect(chatState.options?.context?.()).toBeUndefined();
+		expect(chatState.options?.context?.()).toEqual(workspaceContext());
 	});
 
 	it("renders streamed assistant text as it changes", () => {
@@ -435,13 +444,8 @@ describe("AiAssistantPanel", () => {
 	});
 
 	it("sends only the visible request when workspace context is enabled", () => {
+		aiSettingsState.setIncludeContext?.(true);
 		const { container } = renderPanel(workspaceContext);
-		const checkbox = container.querySelector("wa-checkbox") as HTMLElement & {
-			checked: boolean;
-		};
-		checkbox.checked = true;
-		fireEvent.change(checkbox, { target: { checked: true } });
-
 		const textarea = container.querySelector("wa-textarea") as HTMLElement & {
 			value: string;
 		};
@@ -467,17 +471,12 @@ describe("AiAssistantPanel", () => {
 	});
 
 	it("registers workspace tools only while context sharing is on", () => {
-		const { container } = renderPanel(workspaceContext, toolContext);
+		renderPanel(workspaceContext, toolContext);
 
 		expect(chatState.options?.tools).toBeUndefined();
 
-		const toggle = (checked: boolean) => {
-			const checkbox = container.querySelector("wa-checkbox") as HTMLElement & {
-				checked: boolean;
-			};
-			checkbox.checked = checked;
-			fireEvent.change(checkbox, { target: { checked } });
-		};
+		const toggle = (value: boolean) =>
+			aiSettingsState.setIncludeContext?.(value);
 
 		toggle(true);
 		const enabledTools = chatState.options?.tools?.() ?? [];

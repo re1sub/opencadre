@@ -23,7 +23,6 @@ interface AiAssistantChatProps {
 	tools?: AnyClientTool[];
 	context?: () => AiWorkspaceContext | undefined;
 	includeContext: boolean;
-	onIncludeContextChange: (checked: boolean) => void;
 	isOpen: boolean;
 	initialMessages: UIMessage[];
 	onMessagesChange: (messages: UIMessage[]) => void;
@@ -275,9 +274,6 @@ const AiAssistantChat = (props: AiAssistantChatProps) => {
 				onPromptChange={setPrompt}
 				onSend={handleSend}
 				isLoading={isLoading()}
-				showContext={Boolean(props.context)}
-				includeContext={props.includeContext}
-				onIncludeContextChange={props.onIncludeContextChange}
 			/>
 		</>
 	);

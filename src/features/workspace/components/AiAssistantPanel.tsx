@@ -1,6 +1,7 @@
 import type { UIMessage } from "@tanstack/ai-solid";
-import { createEffect, createSignal, Show, untrack } from "solid-js";
+import { createSignal, Show, untrack } from "solid-js";
 import { Portal } from "solid-js/web";
+import { useAiSettings } from "#/features/ai/hooks/useAiSettings";
 import {
 	createWorkspaceTools,
 	type WorkspaceToolsContext,
@@ -31,6 +32,7 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 	const { isOpen, close } = useAiAssistant();
 	const { width, minWidth, maxWidth, onResizePointerDown, onResizeKeyDown } =
 		useAiSidebarResize();
+	const { includeContext } = useAiSettings();
 	const drawer = () => props.useDrawer?.() ?? false;
 	const isPanelOpen = () => isOpen(drawer());
 
@@ -44,7 +46,6 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 		setLocalMaximized(value);
 	};
 
-	const [includeContext, setIncludeContext] = createSignal(false);
 	const [initialMessages, setInitialMessages] = createSignal<UIMessage[]>([]);
 	const [controller, setController] = createSignal<AiChatController | null>(
 		null,
@@ -54,7 +55,7 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 		? createWorkspaceTools(props.toolContext())
 		: undefined;
 	// TanStack captures `tools` when the chat client is constructed, so the
-	// session is recreated when the consent checkbox changes. The transcript is
+	// session is recreated when the context setting changes. The transcript is
 	// carried across through the message snapshot below.
 	const chatSessionKey = () => (includeContext() ? "tools" : "plain");
 
@@ -65,7 +66,6 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 					tools={key === "tools" ? tools : undefined}
 					context={props.context}
 					includeContext={key === "tools"}
-					onIncludeContextChange={setIncludeContext}
 					isOpen={isPanelOpen()}
 					initialMessages={untrack(initialMessages)}
 					onMessagesChange={setInitialMessages}
@@ -74,13 +74,6 @@ const AiAssistantPanel = (props: AiAssistantPanelProps) => {
 			)}
 		</Show>
 	);
-
-	createEffect(() => {
-		drawer();
-		if (!isPanelOpen()) {
-			setIncludeContext(false);
-		}
-	});
 
 	const handleNewChat = () => {
 		controller()?.newChat();

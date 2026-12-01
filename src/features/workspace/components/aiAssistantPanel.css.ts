@@ -337,18 +337,6 @@ export const sendingText = style({
 	fontSize: "var(--wa-font-size-2xs)",
 });
 
-export const contextToggle = style({
-	fontSize: "var(--wa-font-size-xs)",
-	color: "var(--wa-color-text-quiet)",
-	width: "100%",
-	selectors: {
-		"&::part(base)": {
-			alignSelf: "end",
-			marginBottom: "var(--wa-space-s)",
-		},
-	},
-});
-
 export const disclaimer = style({
 	marginTop: "var(--wa-space-2xs)",
 	color: "var(--wa-color-text-quiet)",
