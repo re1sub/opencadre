@@ -5,6 +5,38 @@ type RecordedWrite = {
 };
 
 /**
+ * Monotonic echo suppression for row updates that several local writers can
+ * bump, such as `pages.updated_at` from title saves, content autosaves and the
+ * kanban mirror.
+ *
+ * `createReconcileGuard` drops only the exact echo of the last recorded write.
+ * When those writes overlap, an older row can still arrive after a newer one
+ * and revert what the user just changed, while the corrective echo of their own
+ * write is dropped. This guard keeps the newest timestamp per row and treats
+ * anything at or below it as our own stale echo.
+ */
+export function createLatestWriteGuard() {
+	const latest = new Map<string, number>();
+	const key = (table: string, id: string) => `${table}:${id}`;
+
+	const record = (table: string, id: string, updatedAt: string) => {
+		const timestamp = Date.parse(updatedAt);
+		if (Number.isNaN(timestamp)) return;
+		const rowKey = key(table, id);
+		if (timestamp > (latest.get(rowKey) ?? 0)) latest.set(rowKey, timestamp);
+	};
+
+	const isStale = (table: string, id: string, updatedAt: string) => {
+		const timestamp = Date.parse(updatedAt);
+		if (Number.isNaN(timestamp)) return false;
+		const known = latest.get(key(table, id));
+		return known !== undefined && timestamp <= known;
+	};
+
+	return { record, isStale };
+}
+
+/**
  * Echo suppression for realtime events.
  *
  * postgres_changes payloads carry no client id, so we compare an incoming

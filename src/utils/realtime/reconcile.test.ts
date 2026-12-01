@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createReconcileGuard } from "./reconcile";
+import { createLatestWriteGuard, createReconcileGuard } from "./reconcile";
 
 describe("createReconcileGuard", () => {
 	it("applies event when no prior write recorded", () => {
@@ -91,5 +91,42 @@ describe("createReconcileGuard", () => {
 		expect(
 			guard.shouldApply("cards", "1", { updatedAt: "2025-01-01T00:00:00Z" }),
 		).toBe(true);
+	});
+});
+
+describe("createLatestWriteGuard", () => {
+	it("applies events for rows without a recorded write", () => {
+		const guard = createLatestWriteGuard();
+		expect(guard.isStale("pages", "1", "2025-01-01T00:00:00Z")).toBe(false);
+	});
+
+	it("drops the echo of the recorded write", () => {
+		const guard = createLatestWriteGuard();
+		guard.record("pages", "1", "2025-01-01T00:00:00Z");
+		expect(guard.isStale("pages", "1", "2025-01-01T00:00:00Z")).toBe(true);
+	});
+
+	it("drops an older echo that arrives after a newer write", () => {
+		const guard = createLatestWriteGuard();
+		guard.record("pages", "1", "2025-01-01T00:00:00Z");
+		guard.record("pages", "1", "2025-01-01T00:01:00Z");
+		expect(guard.isStale("pages", "1", "2025-01-01T00:00:30Z")).toBe(true);
+	});
+
+	it("applies an event newer than the recorded write", () => {
+		const guard = createLatestWriteGuard();
+		guard.record("pages", "1", "2025-01-01T00:00:00Z");
+		expect(guard.isStale("pages", "1", "2025-01-01T00:01:00Z")).toBe(false);
+	});
+
+	it("keeps the newest timestamp per row and ignores unparsable ones", () => {
+		const guard = createLatestWriteGuard();
+		guard.record("pages", "1", "2025-01-01T00:01:00Z");
+		guard.record("pages", "1", "2025-01-01T00:00:00Z");
+		guard.record("pages", "1", "not a date");
+		expect(guard.isStale("pages", "1", "2025-01-01T00:00:30Z")).toBe(true);
+		expect(guard.isStale("pages", "1", "2025-01-01T00:01:30Z")).toBe(false);
+		expect(guard.isStale("pages", "1", "not a date")).toBe(false);
+		expect(guard.isStale("cards", "1", "2025-01-01T00:00:30Z")).toBe(false);
 	});
 });

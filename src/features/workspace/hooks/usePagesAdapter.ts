@@ -13,7 +13,10 @@ import { DEFAULT_MARKDOWN_CONTENT } from "#/features/markdown/constants";
 import type { Json, Tables } from "#/types/database";
 import { nowIso } from "#/utils/date";
 import { logActivity } from "#/utils/log";
-import { createReconcileGuard } from "#/utils/realtime/reconcile";
+import {
+	createLatestWriteGuard,
+	createReconcileGuard,
+} from "#/utils/realtime/reconcile";
 import { registerRealtimeHandlers } from "#/utils/realtime/registrar";
 import { supabase } from "#/utils/supabase";
 import type { Page, PageKind } from "../types";
@@ -108,6 +111,7 @@ export function usePagesAdapter(
 
 	const vault = useVault();
 	const reconcile = createReconcileGuard();
+	const pageWrites = createLatestWriteGuard();
 
 	const openTitle = async (row: PageRow): Promise<string> =>
 		vault.openTextSafe(
@@ -134,9 +138,7 @@ export function usePagesAdapter(
 		},
 		applyUpdate: (row) => {
 			const r = row as unknown as PageRow;
-			if (!reconcile.shouldApply("pages", r.id, { updatedAt: r.updated_at })) {
-				return;
-			}
+			if (pageWrites.isStale("pages", r.id, r.updated_at)) return;
 			if (r.is_deleted) {
 				setAllPages((prev) => prev.filter((p) => p.id !== r.id));
 				return;
@@ -461,7 +463,7 @@ export function usePagesAdapter(
 		if (error) throw error;
 
 		if (data) {
-			reconcile.recordWrite("pages", id, { updatedAt: data.updated_at });
+			pageWrites.record("pages", id, data.updated_at);
 		}
 
 		await logActivity(page.workspaceId, "page", id, "page_edit");
@@ -538,7 +540,7 @@ export function usePagesAdapter(
 		if (pageError) throw pageError;
 
 		if (touched) {
-			reconcile.recordWrite("pages", id, { updatedAt: touched.updated_at });
+			pageWrites.record("pages", id, touched.updated_at);
 		}
 
 		setAllPages((prev) =>
