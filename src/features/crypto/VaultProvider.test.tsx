@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
 	wrapForKey: vi.fn(),
 	unwrapWrappedKey: vi.fn(),
 	listDeviceLinkRequests: vi.fn(),
+	localLinkRequestIds: vi.fn(),
 	listTrustedDevices: vi.fn(),
 	createLinkRequest: vi.fn(),
 	approveLinkRequest: vi.fn(),
@@ -42,6 +43,7 @@ const h = vi.hoisted(() => ({
 	clearNoncePool: vi.fn(),
 	channel: vi.fn(),
 	removeChannel: vi.fn(),
+	subscribeCallback: null as ((status: string) => void) | null,
 	supabaseFrom: vi.fn(),
 	supabaseRpc: vi.fn(),
 	handlers: [] as ((payload: unknown) => void)[],
@@ -82,6 +84,7 @@ vi.mock("./vault", () => ({
 	wrapForKey: h.wrapForKey,
 	unwrapWrappedKey: h.unwrapWrappedKey,
 	listDeviceLinkRequests: h.listDeviceLinkRequests,
+	localLinkRequestIds: h.localLinkRequestIds,
 	listTrustedDevices: h.listTrustedDevices,
 	createLinkRequest: h.createLinkRequest,
 	approveLinkRequest: h.approveLinkRequest,
@@ -211,6 +214,8 @@ beforeEach(() => {
 		key: {} as CryptoKey,
 	});
 	h.listDeviceLinkRequests.mockResolvedValue([]);
+	h.localLinkRequestIds.mockReturnValue([]);
+	h.subscribeCallback = null;
 	h.listTrustedDevices.mockResolvedValue([]);
 	h.assertRecoveryUnlocked.mockResolvedValue(undefined);
 	h.recordRecoveryAttempt.mockResolvedValue({
@@ -237,7 +242,10 @@ beforeEach(() => {
 			h.handlers.push(handler);
 			return channel;
 		},
-		subscribe: () => channel,
+		subscribe: (callback: (status: string) => void) => {
+			h.subscribeCallback = callback;
+			return channel;
+		},
 	};
 	h.channel.mockReturnValue(channel);
 });
@@ -316,6 +324,76 @@ describe("VaultProvider", () => {
 		expect(h.touchDevice.mock.invocationCallOrder[0]).toBeLessThan(
 			h.approveLinkRequest.mock.invocationCallOrder[0],
 		);
+	});
+
+	it("refreshes device links once the realtime channel subscribes", async () => {
+		renderVault();
+		await waitFor(() => expect(api?.status()).toBe("unlocked"));
+		const before = h.listDeviceLinkRequests.mock.calls.length;
+
+		h.subscribeCallback?.("SUBSCRIBED");
+
+		await waitFor(() =>
+			expect(h.listDeviceLinkRequests.mock.calls.length).toBeGreaterThan(
+				before,
+			),
+		);
+	});
+
+	it("refreshes device links when the window regains focus", async () => {
+		renderVault();
+		await waitFor(() => expect(api?.status()).toBe("unlocked"));
+		const before = h.listDeviceLinkRequests.mock.calls.length;
+
+		window.dispatchEvent(new Event("focus"));
+
+		await waitFor(() =>
+			expect(h.listDeviceLinkRequests.mock.calls.length).toBeGreaterThan(
+				before,
+			),
+		);
+	});
+
+	it("polls only while this device waits for its own link request", async () => {
+		vi.useFakeTimers();
+		try {
+			h.loadIdentity.mockResolvedValue(identity);
+			h.readDeviceRecord.mockResolvedValue({
+				id: "device-1",
+				key: {} as CryptoKey,
+			});
+			h.localLinkRequestIds.mockReturnValue(["request-1"]);
+			const pending = {
+				id: "request-1",
+				device_label: "Detected Test Device",
+				status: "pending",
+				expires_at: new Date(Date.now() + 60_000).toISOString(),
+				created_at: new Date().toISOString(),
+				target_device_id: null,
+			};
+			h.listDeviceLinkRequests.mockResolvedValue([pending]);
+
+			renderVault();
+			await vi.advanceTimersByTimeAsync(0);
+			expect(api?.status()).toBe("unlocked");
+
+			const before = h.listDeviceLinkRequests.mock.calls.length;
+			await vi.advanceTimersByTimeAsync(2500);
+			expect(h.listDeviceLinkRequests.mock.calls.length).toBeGreaterThan(
+				before,
+			);
+
+			h.listDeviceLinkRequests.mockResolvedValue([
+				{ ...pending, status: "approved" },
+			]);
+			await vi.advanceTimersByTimeAsync(5000);
+			const afterApproval = h.listDeviceLinkRequests.mock.calls.length;
+
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(h.listDeviceLinkRequests.mock.calls.length).toBe(afterApproval);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("refuses to untrust the current device", async () => {

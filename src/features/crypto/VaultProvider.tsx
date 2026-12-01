@@ -45,6 +45,7 @@ import {
 	listWorkspaceKeyHolders,
 	listWorkspaceMemberIds,
 	loadIdentity,
+	localLinkRequestIds,
 	readActiveKeyId,
 	readDeviceRecord,
 	readMemberPublicKeys,
@@ -149,6 +150,11 @@ const capFromAad = (aad: string): number => {
 	return 512;
 };
 
+// A device waiting for its own link request polls with backoff; other devices
+// rely on realtime, focus and visibility refreshes.
+const LINK_POLL_START_MS = 2500;
+const LINK_POLL_MAX_MS = 15000;
+
 const VaultProvider = (props: { children: JSXElement }) => {
 	const localDeviceLabel = detectDeviceLabel();
 	const [status, setStatus] = createSignal<VaultStatus>("loading");
@@ -234,6 +240,19 @@ const VaultProvider = (props: { children: JSXElement }) => {
 		})();
 		return deviceLinksRefresh;
 	};
+
+	// True while this device's own link request is still pending.
+	const waitingForOwnLink = createMemo(() => {
+		const ownIds = new Set(localLinkRequestIds());
+		if (ownIds.size === 0) return false;
+		const now = Date.now();
+		return deviceLinks().some(
+			(link) =>
+				ownIds.has(link.id) &&
+				link.status === "pending" &&
+				new Date(link.expires_at).getTime() > now,
+		);
+	});
 
 	const refreshTrustedDevices = async () => {
 		try {
@@ -960,18 +979,37 @@ const VaultProvider = (props: { children: JSXElement }) => {
 					void refreshDeviceLinks();
 				},
 			)
-			.subscribe();
+			.subscribe((channelStatus) => {
+				// Rows written before the socket subscribed are never replayed.
+				if (channelStatus === "SUBSCRIBED") void refreshDeviceLinks(true);
+			});
 
-		// Realtime can miss the INSERT when a link is created before the channel
-		// reaches SUBSCRIBED. Poll at a low frequency so approval still appears.
-		const pendingLinksTimer = window.setInterval(() => {
-			void refreshDeviceLinks(true);
-		}, 2500);
+		// Realtime misses events while the tab is in the background.
+		const refreshWhenVisible = () => {
+			if (document.visibilityState === "visible") void refreshDeviceLinks(true);
+		};
+		document.addEventListener("visibilitychange", refreshWhenVisible);
+		window.addEventListener("focus", refreshWhenVisible);
 
 		onCleanup(() => {
-			window.clearInterval(pendingLinksTimer);
+			document.removeEventListener("visibilitychange", refreshWhenVisible);
+			window.removeEventListener("focus", refreshWhenVisible);
 			void supabase.removeChannel(channel);
 		});
+	});
+
+	// Cancel the poll once this device's own request resolves.
+	createEffect(() => {
+		if (!userId() || !waitingForOwnLink()) return;
+
+		let delay = LINK_POLL_START_MS;
+		let timer = window.setTimeout(function poll() {
+			void refreshDeviceLinks(true);
+			delay = Math.min(delay * 2, LINK_POLL_MAX_MS);
+			timer = window.setTimeout(poll, delay);
+		}, delay);
+
+		onCleanup(() => window.clearTimeout(timer));
 	});
 
 	const api: VaultApi = {
