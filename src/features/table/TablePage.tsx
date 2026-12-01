@@ -558,7 +558,7 @@ const TablePage = (props: TablePageProps) => {
 				}}
 				theme={theme()}
 				icons={TABLE_ICONS}
-				scrollParent="window"
+				scrollParent={() => document.querySelector("main")}
 			/>
 
 			<wa-button
