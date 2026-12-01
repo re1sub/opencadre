@@ -134,6 +134,9 @@ export function usePagesAdapter(
 		},
 		applyUpdate: (row) => {
 			const r = row as unknown as PageRow;
+			if (!reconcile.shouldApply("pages", r.id, { updatedAt: r.updated_at })) {
+				return;
+			}
 			if (r.is_deleted) {
 				setAllPages((prev) => prev.filter((p) => p.id !== r.id));
 				return;
@@ -449,11 +452,17 @@ export function usePagesAdapter(
 			title,
 			pageTitleAad(id),
 		);
-		const { error } = await supabase
+		const { data, error } = await supabase
 			.from("pages")
 			.update({ title_ciphertext: sealed, updated_at: nowIso() })
-			.eq("id", id);
+			.eq("id", id)
+			.select("updated_at")
+			.single();
 		if (error) throw error;
+
+		if (data) {
+			reconcile.recordWrite("pages", id, { updatedAt: data.updated_at });
+		}
 
 		await logActivity(page.workspaceId, "page", id, "page_edit");
 	};
@@ -520,11 +529,17 @@ export function usePagesAdapter(
 		}
 
 		const now = nowIso();
-		const { error: pageError } = await supabase
+		const { data: touched, error: pageError } = await supabase
 			.from("pages")
 			.update({ updated_at: now })
-			.eq("id", id);
+			.eq("id", id)
+			.select("updated_at")
+			.single();
 		if (pageError) throw pageError;
+
+		if (touched) {
+			reconcile.recordWrite("pages", id, { updatedAt: touched.updated_at });
+		}
 
 		setAllPages((prev) =>
 			prev.map((entry) =>

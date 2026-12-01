@@ -1,5 +1,5 @@
 import type WaInput from "@awesome.me/webawesome/dist/components/input/input.js";
-import { onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { cn } from "#/utils/misc";
 import { inlineInputStyle } from "./editableText.css";
 
@@ -19,6 +19,15 @@ interface EditableTextProps {
 export function EditableText(props: EditableTextProps) {
 	let inputRef!: HTMLElement;
 	let isCanceling = false;
+	let isFocused = false;
+
+	const [value, setValue] = createSignal(props.value);
+
+	createEffect(() => {
+		const next = props.value;
+		if (isFocused) return;
+		setValue(next);
+	});
 
 	const handleEvent = (e: Event) => {
 		if (props.isolateEvents) {
@@ -92,7 +101,7 @@ export function EditableText(props: EditableTextProps) {
 			}}
 			class={cn(inlineInputStyle, props.class)}
 			type="text"
-			value={props.value}
+			value={value()}
 			placeholder={props.placeholder ?? "Untitled"}
 			aria-label={props.ariaLabel ?? "Editable text"}
 			onInput={(e) => {
@@ -102,10 +111,12 @@ export function EditableText(props: EditableTextProps) {
 				props.onChange(String(target.value));
 			}}
 			onFocus={(e) => {
+				isFocused = true;
 				const label = (e.currentTarget as WaInput).closest(".st-header-label");
 				label?.setAttribute("draggable", "false");
 			}}
 			onBlur={(e) => {
+				isFocused = false;
 				const label = (e.currentTarget as WaInput).closest(".st-header-label");
 				label?.setAttribute("draggable", "true");
 			}}
