@@ -1,3 +1,11 @@
+## [1.14.1](https://github.com/re1sub/opencadre/compare/v1.14.0...v1.14.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **TablePage:** remove offset for sticky headers ([49110fe](https://github.com/re1sub/opencadre/commit/49110fed3752f432f6d5561a299d64094a6ec953))
+* **TablePage:** set correct scrollParent ([f5dd599](https://github.com/re1sub/opencadre/commit/f5dd599ca0cc68a326ec3bb5e39fa315ac9581ff))
+
 # [1.14.0](https://github.com/re1sub/opencadre/compare/v1.13.0...v1.14.0) (2026-12-01)
 
 
