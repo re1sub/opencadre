@@ -134,6 +134,35 @@ docker compose up --build --attach status
 docker compose restart auth
 ```
 
+## Bot protection (Cloudflare Turnstile)
+
+The sign-in, sign-up, and password reset forms can require an invisible
+Cloudflare Turnstile widget. Auth verifies the token server-side, so the secret
+never reaches the browser.
+
+1. Create a Turnstile widget in the Cloudflare dashboard and add your site
+   domain, `localhost`, and `127.0.0.1` to its hostnames. Managed mode with
+   `appearance: interaction-only` (the default here) shows nothing unless
+   Cloudflare needs a check; Invisible mode never shows anything and requires
+   referencing the Turnstile Privacy Addendum in your privacy policy.
+2. Set `VITE_TURNSTILE_SITE_KEY` to the widget sitekey and
+   `VITE_ENABLE_CAPTCHA=true` in `.env`.
+3. Set `CAPTCHA_ENABLED=true` and `CAPTCHA_SECRET` to the widget secret in
+   `.env`.
+4. Rebuild the app and restart Auth:
+
+```bash
+docker compose up --build --attach status
+docker compose restart auth
+```
+
+The sitekey is public and baked into the app build; `CAPTCHA_SECRET` only
+reaches the Auth container. The template keeps `CAPTCHA_ENABLED=false` so tests
+and local development never need a token. Reference the
+[Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy)
+in your own privacy policy when the widget is invisible or on a hosted Supabase
+project.
+
 ## Email delivery
 
 No SMTP server is configured by default, so `ENABLE_EMAIL_AUTOCONFIRM=true` in
@@ -147,6 +176,7 @@ links are still created when mail is unavailable, but they are not delivered.
 
 | Variable | Default when absent | Template value |
 | --- | --- | --- |
+| `VITE_ENABLE_CAPTCHA` | `true` | `false` |
 | `VITE_ENABLE_GOOGLE_SIGNIN` | `true` | `false` |
 | `VITE_ENABLE_AI` | `true` | `false` |
 | `VITE_ENABLE_MEMBER_INVITES` | `true` | `false` |
@@ -156,6 +186,9 @@ links are still created when mail is unavailable, but they are not delivered.
 
 When `VITE_ENABLE_CDN_ICONS=false`, Lucide SVGs are bundled locally from
 `lucide-static`, so the app makes no icon CDN requests.
+
+`VITE_TURNSTILE_SITE_KEY` is not a boolean flag: an empty value uses this
+project's widget sitekey, and self-hosters set their own key there.
 
 ## Troubleshooting
 
