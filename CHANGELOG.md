@@ -1,3 +1,11 @@
+# [1.15.0](https://github.com/re1sub/opencadre/compare/v1.14.1...v1.15.0) (2026-12-04)
+
+
+### Features
+
+* **auth:** protect the auth forms with Cloudflare Turnstile ([5f3bf19](https://github.com/re1sub/opencadre/commit/5f3bf19cdc59e1cfa7bccc3fe6d42416e9039474))
+* **legal:** disclose Turnstile bot protection ([894e4fb](https://github.com/re1sub/opencadre/commit/894e4fb05bfa9de3823423acaded0e2c7fbd126a))
+
 ## [1.14.1](https://github.com/re1sub/opencadre/compare/v1.14.0...v1.14.1) (2026-12-01)
 
 
