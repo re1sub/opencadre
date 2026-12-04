@@ -33,18 +33,16 @@ const Footer = () => {
 				</a>
 				<div class={columnGroup}>
 					<Show when={featureFlags.legalPages}>
-						<>
-							<div class={columnLinks}>
-								<h4>Legal</h4>
-								<For each={legalLinks}>
-									{(item) => (
-										<a class={link} href={item.href}>
-											{item.label}
-										</a>
-									)}
-								</For>
-							</div>
-						</>
+						<div class={columnLinks}>
+							<h4>Legal</h4>
+							<For each={legalLinks}>
+								{(item) => (
+									<a class={link} href={item.href}>
+										{item.label}
+									</a>
+								)}
+							</For>
+						</div>
 					</Show>
 					<div>
 						<h4>Resources</h4>
