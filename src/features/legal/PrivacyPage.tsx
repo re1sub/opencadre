@@ -17,7 +17,7 @@ const PrivacyPage = () => (
 		<Navbar />
 		<main class={page}>
 			<h1 class={title}>Privacy Policy</h1>
-			<p class={lastUpdated}>Last updated: September 10, 2026</p>
+			<p class={lastUpdated}>Last updated: December 4, 2026</p>
 
 			<div class={section}>
 				<h2 class={sectionTitle}>1. Introduction</h2>
@@ -113,6 +113,10 @@ const PrivacyPage = () => (
 						Session tokens (stored locally in your browser)
 					</li>
 					<li class={listItem}>Theme and interface preferences</li>
+					<li class={listItem}>
+						Bot protection signals collected by Cloudflare Turnstile when you
+						sign in, sign up, or request a password reset
+					</li>
 				</ul>
 			</div>
 
@@ -148,6 +152,14 @@ const PrivacyPage = () => (
 						you directly benefit from, rather than external tracking or
 						profiling, which is why we rely on legitimate interest rather than
 						consent for this specific processing.
+					</li>
+					<li class={listItem}>
+						<strong>Bot protection</strong> (Art. 6(1)(f) RGPD): The sign-in,
+						sign-up, and password reset forms are protected by Cloudflare
+						Turnstile, which evaluates a few technical signals to tell visitors
+						from automated traffic. We rely on our legitimate interest in
+						keeping authentication available and abuse-free (Recital 49 RGPD),
+						and the signals are not used to identify, profile, or target you.
 					</li>
 					<li class={listItem}>
 						<strong>Legal obligations</strong> (Art. 6(1)(c) RGPD): Retaining
@@ -205,6 +217,25 @@ const PrivacyPage = () => (
 							Terms & Conditions
 						</a>{" "}
 						page for host identification details.
+					</li>
+					<li class={listItem}>
+						<strong>Cloudflare Turnstile</strong> (bot protection): When you
+						submit the sign-in, sign-up, or password reset form, Cloudflare
+						processes your IP address, TLS fingerprint, User-Agent, and the
+						sitekey with its origin to distinguish visitors from bots.
+						Cloudflare acts as our processor for that check, and as an
+						independent controller when it uses those signals to improve its own
+						bot detection. We reference the{" "}
+						<a
+							href="https://www.cloudflare.com/turnstile-privacy-policy"
+							class={link}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Turnstile Privacy Addendum
+						</a>
+						, which describes that processing and the absence of a stated
+						retention period. The widget does not read your form entries.
 					</li>
 				</ul>
 				<p class={paragraph}>
@@ -332,11 +363,15 @@ const PrivacyPage = () => (
 					</li>
 				</ul>
 				<p class={paragraph}>
-					We do not use tracking cookies or third-party analytics cookies. No
-					cookie consent banner is required under the ePrivacy Directive because
-					the data stored is strictly necessary for authentication or reflects
-					your own interface preferences, and is not used for tracking,
-					profiling, or advertising purposes.
+					The Cloudflare Turnstile widget on the authentication forms is a
+					bot-protection check that normally shows nothing to the visitor. It is
+					not used for analytics, profiling, or advertising, and it does not
+					read your form entries. Cloudflare processes limited technical signals
+					(IP address, TLS fingerprint, User-Agent, sitekey, and origin) solely
+					to tell visitors from bots, which is strictly necessary for the
+					security of the authentication mechanism. We do not use tracking
+					cookies or third-party analytics cookies, so no cookie consent banner
+					is required under the ePrivacy Directive.
 				</p>
 			</div>
 
@@ -348,9 +383,11 @@ const PrivacyPage = () => (
 					requests to infrastructure located in the United States. Our hosting
 					provider, Supabase, and our content delivery provider, Cloudflare, may
 					also process data outside the EEA depending on infrastructure region.
-					These transfers are subject to appropriate safeguards, including
-					Standard Contractual Clauses (SCCs) where applicable, as provided by
-					each processor.
+					Cloudflare Turnstile is not compatible with Cloudflare's regional data
+					localization, so bot-protection signals may be processed outside the
+					EEA. These transfers are subject to appropriate safeguards, including
+					the EU-U.S. Data Privacy Framework and Standard Contractual Clauses
+					(SCCs) where applicable, as provided by each processor.
 				</p>
 			</div>
 
