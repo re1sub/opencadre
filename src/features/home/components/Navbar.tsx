@@ -1,8 +1,7 @@
-import { createSignal, For, Show, Suspense } from "solid-js";
+import { For, Show, Suspense } from "solid-js";
 import { useAuth } from "#/features/auth/AuthContext";
 import LoadingSpinner from "#/features/ui/LoadingSpinner";
 import { featureFlags } from "#/utils/featureFlags";
-import { scrollToSection } from "#/utils/scroll";
 import { useTheme } from "#theme/ThemeProvider";
 import { legalLinks } from "../constants";
 import {
@@ -19,16 +18,6 @@ import SectionNav from "./SectionNav";
 const Navbar = () => {
 	const { theme, toggleTheme } = useTheme();
 	const { user, loading, logout } = useAuth();
-
-	const [pendingSection, setPendingSection] = createSignal<string | null>(null);
-
-	// The drawer locks page scroll, so the target is scrolled once it has closed.
-	const scrollAfterDrawerHide = () => {
-		const id = pendingSection();
-		if (!id) return;
-		setPendingSection(null);
-		scrollToSection(id);
-	};
 
 	return (
 		<>
@@ -96,7 +85,6 @@ const Navbar = () => {
 				light-dismiss
 				label="opencadre"
 				style={{ "--size": "85vw", "--spacing": "var(--wa-space-m)" }}
-				on:wa-after-hide={scrollAfterDrawerHide}
 			>
 				<wa-button
 					variant="neutral"
@@ -113,10 +101,7 @@ const Navbar = () => {
 				</wa-button>
 
 				<div class={drawerContent}>
-					<SectionNav
-						variant="drawer"
-						onNavigate={(id) => setPendingSection(id)}
-					/>
+					<SectionNav variant="drawer" />
 
 					<Show when={featureFlags.legalPages}>
 						<div class={drawerLegal}>

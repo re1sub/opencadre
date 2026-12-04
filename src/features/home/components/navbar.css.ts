@@ -87,8 +87,6 @@ export const drawerLegal = style({
 export const drawerSectionNav = style({
 	display: "flex",
 	flexDirection: "column",
-	gap: "var(--wa-space-2xs)",
-	paddingBottom: "var(--wa-space-s)",
 });
 
 globalStyle(`${drawerSectionNav} > wa-button[href]::part(base)`, {
