@@ -4,6 +4,7 @@ const isEnabled = (value: string | undefined, fallback: boolean): boolean => {
 };
 
 export const featureFlags = {
+	captcha: isEnabled(import.meta.env.VITE_ENABLE_CAPTCHA, true),
 	googleSignIn: isEnabled(import.meta.env.VITE_ENABLE_GOOGLE_SIGNIN, true),
 	ai: isEnabled(import.meta.env.VITE_ENABLE_AI, true),
 	memberInvites: isEnabled(import.meta.env.VITE_ENABLE_MEMBER_INVITES, true),

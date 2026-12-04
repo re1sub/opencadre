@@ -1,5 +1,6 @@
 import { createSignal, Show } from "solid-js";
 import { useAuth } from "#/features/auth/AuthContext";
+import { useTurnstile } from "#/features/auth/hooks/useTurnstile";
 import { getErrorMessage } from "#/utils/misc";
 import { supabase } from "#/utils/supabase";
 import { useDialog } from "#/utils/useDialog";
@@ -18,6 +19,7 @@ const ReauthDialog = (props: ReauthDialogProps) => {
 	const [password, setPassword] = createSignal("");
 	const [error, setError] = createSignal<string | null>(null);
 	const [busy, setBusy] = createSignal(false);
+	const captcha = useTurnstile("reauth");
 
 	const handleConfirm = async () => {
 		const email = user()?.email;
@@ -25,9 +27,20 @@ const ReauthDialog = (props: ReauthDialogProps) => {
 
 		setBusy(true);
 		setError(null);
+
+		let captchaToken: string | undefined;
+		try {
+			captchaToken = (await captcha.execute()) ?? undefined;
+		} catch (err) {
+			setError(getErrorMessage(err, "Could not run the bot verification."));
+			setBusy(false);
+			return;
+		}
+
 		const { error: authError } = await supabase.auth.signInWithPassword({
 			email,
 			password: password(),
+			...(captchaToken ? { options: { captchaToken } } : {}),
 		});
 		setPassword("");
 
@@ -68,6 +81,7 @@ const ReauthDialog = (props: ReauthDialogProps) => {
 					if (e.key === "Enter") void handleConfirm();
 				}}
 			></wa-input>
+			<div ref={captcha.ref}></div>
 			<Show when={error()}>
 				<p
 					class={confirmMessage}

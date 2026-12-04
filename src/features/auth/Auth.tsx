@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "@solidjs/router";
 import { AuthApiError } from "@supabase/supabase-js";
 import { createEffect, createSignal, Show } from "solid-js";
 import { useAuth } from "#/features/auth/AuthContext";
+import { useTurnstile } from "#/features/auth/hooks/useTurnstile";
 import { logo } from "#/features/home/components/navbar.css";
 import { consentCheckboxRow } from "#/features/legal/legal.css";
 import { setPendingDisplayName } from "#/features/workspace/hooks/useProfile";
@@ -60,6 +61,7 @@ const Auth = (props: { view?: "signin" | "signup" | "forgot" | "reset" }) => {
 	const [pending, setPending] = createSignal(false);
 	const [sent, setSent] = createSignal(false);
 	const [consent, setConsent] = createSignal(false);
+	const captcha = useTurnstile("auth");
 
 	const inviteToken = () => {
 		return toStringOrNull(searchParams.invite_token);
@@ -101,15 +103,16 @@ const Auth = (props: { view?: "signin" | "signup" | "forgot" | "reset" }) => {
 		setPending(true);
 
 		try {
+			const captchaToken = (await captcha.execute()) ?? undefined;
 			if (action === "signup") {
-				const created = await signUp(email, password);
+				const created = await signUp(email, password, captchaToken);
 				if (!created) {
 					setView("confirm");
 					return;
 				}
 				if (displayName?.trim()) setPendingDisplayName(displayName.trim());
 			} else {
-				await login(email, password);
+				await login(email, password, captchaToken);
 			}
 			const t = inviteToken();
 			if (t) navigate(`/accept-invite?token=${encodeURIComponent(t)}`);
@@ -120,6 +123,11 @@ const Auth = (props: { view?: "signin" | "signup" | "forgot" | "reset" }) => {
 				authError.code === "invalid_credentials"
 			) {
 				setError("Email or password is incorrect.");
+			} else if (
+				authError instanceof AuthApiError &&
+				authError.code === "captcha_failed"
+			) {
+				setError("Bot verification failed. Please try again.");
 			} else if (authError instanceof Error) {
 				setError(authError.message);
 			} else {
@@ -191,7 +199,11 @@ const Auth = (props: { view?: "signin" | "signup" | "forgot" | "reset" }) => {
 
 		setPending(true);
 
-		sendPasswordReset(result.data.email)
+		captcha
+			.execute()
+			.then((captchaToken) =>
+				sendPasswordReset(result.data.email, captchaToken ?? undefined),
+			)
 			.then(() => setSent(true))
 			.catch((resetError: unknown) => {
 				setError(
@@ -234,7 +246,11 @@ const Auth = (props: { view?: "signin" | "signup" | "forgot" | "reset" }) => {
 		setPending(true);
 
 		setPendingDisplayName(displayName().trim() || null);
-		signUp(email(), password())
+		captcha
+			.execute()
+			.then((captchaToken) =>
+				signUp(email(), password(), captchaToken ?? undefined),
+			)
 			.catch((signUpError: unknown) => {
 				setError(
 					signUpError instanceof Error
@@ -248,6 +264,7 @@ const Auth = (props: { view?: "signin" | "signup" | "forgot" | "reset" }) => {
 	return (
 		<main class={page}>
 			<h1 class="wa-visually-hidden">Account</h1>
+			<div ref={captcha.ref}></div>
 			<Show when={view() === "reset"}>
 				<div class={card}>
 					<a href="/" class={logo} style={{ "align-self": "center" }}>

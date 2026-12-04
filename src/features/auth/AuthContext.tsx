@@ -13,10 +13,18 @@ type AuthContextType = {
 	user: () => User | null;
 	loading: () => boolean;
 	error: () => AuthError | null;
-	login: (email: string, password: string) => Promise<User>;
+	login: (
+		email: string,
+		password: string,
+		captchaToken?: string,
+	) => Promise<User>;
 	signInWithGoogle: (redirectTo?: string) => Promise<void>;
-	signUp: (email: string, password: string) => Promise<User | null>;
-	sendPasswordReset: (email: string) => Promise<void>;
+	signUp: (
+		email: string,
+		password: string,
+		captchaToken?: string,
+	) => Promise<User | null>;
+	sendPasswordReset: (email: string, captchaToken?: string) => Promise<void>;
 	updatePassword: (password: string) => Promise<void>;
 	deleteAccount: () => Promise<void>;
 	logout: () => Promise<void>;
@@ -92,12 +100,17 @@ export function AuthProvider(props: { children: JSXElement }) {
 		if (revalidateTimer) clearTimeout(revalidateTimer);
 	});
 
-	const login = async (email: string, password: string): Promise<User> => {
+	const login = async (
+		email: string,
+		password: string,
+		captchaToken?: string,
+	): Promise<User> => {
 		setError(null);
 
 		const { data, error: authError } = await supabase.auth.signInWithPassword({
 			email,
 			password,
+			...(captchaToken ? { options: { captchaToken } } : {}),
 		});
 
 		if (authError) {
@@ -131,6 +144,7 @@ export function AuthProvider(props: { children: JSXElement }) {
 	const signUp = async (
 		email: string,
 		password: string,
+		captchaToken?: string,
 	): Promise<User | null> => {
 		setError(null);
 
@@ -139,6 +153,7 @@ export function AuthProvider(props: { children: JSXElement }) {
 			password,
 			options: {
 				emailRedirectTo: `${window.location.origin}/workspace`,
+				...(captchaToken ? { captchaToken } : {}),
 			},
 		});
 
@@ -156,13 +171,17 @@ export function AuthProvider(props: { children: JSXElement }) {
 		return data.user;
 	};
 
-	const sendPasswordReset = async (email: string): Promise<void> => {
+	const sendPasswordReset = async (
+		email: string,
+		captchaToken?: string,
+	): Promise<void> => {
 		setError(null);
 
 		const { error: authError } = await supabase.auth.resetPasswordForEmail(
 			email,
 			{
 				redirectTo: `${window.location.origin}/auth/reset-password`,
+				...(captchaToken ? { captchaToken } : {}),
 			},
 		);
 
