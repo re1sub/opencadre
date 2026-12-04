@@ -3,6 +3,7 @@ import { Motion } from "solid-motionone";
 import { featureFlags } from "#/utils/featureFlags";
 import { dropdownItemValue } from "#/utils/misc";
 import mobileAppImg from "#assets/img/home/mobile.png";
+import { SECTION_IDS } from "../constants";
 import {
 	cta,
 	description,
@@ -158,7 +159,7 @@ const DownloadApp = () => {
 	};
 
 	return (
-		<section class={mobileApp}>
+		<section class={mobileApp} id={SECTION_IDS.download}>
 			<div class={inner}>
 				<Motion.div
 					class={titleColumn}
