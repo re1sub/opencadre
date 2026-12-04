@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import { featureFlags } from "#/utils/featureFlags";
 import logoSvg from "#assets/img/brand/logo.svg";
+import { legalLinks } from "../constants";
 import {
 	body,
 	columnGroup,
@@ -10,10 +11,6 @@ import {
 	logo,
 } from "./footer.css";
 
-const legalLinks = [
-	{ label: "Terms & Conditions", href: "/terms" },
-	{ label: "Privacy Policy", href: "/privacy" },
-];
 const resourceLinks = [
 	{ label: "GitHub", href: "https://github.com/re1sub/opencadre" },
 	{
@@ -36,9 +33,9 @@ const Footer = () => {
 				</a>
 				<div class={columnGroup}>
 					<Show when={featureFlags.legalPages}>
-						<div>
-							<h4>Legal</h4>
+						<>
 							<div class={columnLinks}>
+								<h4>Legal</h4>
 								<For each={legalLinks}>
 									{(item) => (
 										<a class={link} href={item.href}>
@@ -47,7 +44,7 @@ const Footer = () => {
 									)}
 								</For>
 							</div>
-						</div>
+						</>
 					</Show>
 					<div>
 						<h4>Resources</h4>

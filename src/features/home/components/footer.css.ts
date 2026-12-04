@@ -41,6 +41,8 @@ export const columnGroup = style({
 			flexDirection: "column",
 			gap: "2rem",
 			textAlign: "center",
+			alignItems: "center",
+			width: "100%",
 		},
 	},
 });

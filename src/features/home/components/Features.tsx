@@ -1,5 +1,6 @@
 import { For } from "solid-js";
 import { Motion } from "solid-motionone";
+import { SECTION_IDS } from "../constants";
 import {
 	card,
 	cardContent,
@@ -71,6 +72,7 @@ const Features = () => {
 
 	return (
 		<Motion.section
+			id={SECTION_IDS.features}
 			initial={{ opacity: 0, y: 50 }}
 			inView={{ opacity: 1, y: 0 }}
 			inViewOptions={{ once: true }}

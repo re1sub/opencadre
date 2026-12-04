@@ -1,10 +1,11 @@
 import { Motion } from "solid-motionone";
 import demo from "#assets/img/home/desktop.png";
+import { SECTION_IDS } from "../constants";
 import { hero, screenshot, screenshotImage, title } from "./hero.css";
 
 const Hero = () => {
 	return (
-		<section class={hero}>
+		<section class={hero} id={SECTION_IDS.home}>
 			<Motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
