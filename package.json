@@ -21,6 +21,7 @@
 		"test:run": "vitest run",
 		"test:e2e": "pnpm supabase:start && vite build --mode e2e && playwright test",
 		"test:e2e:ui": "pnpm supabase:start && vite build --mode e2e && playwright test --ui",
+		"test:db": "supabase test db",
 		"supabase:start": "supabase start",
 		"supabase:stop": "supabase stop",
 		"supabase:status": "supabase status"

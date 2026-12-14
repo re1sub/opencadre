@@ -53,6 +53,23 @@ jobs:
       - run: pnpm lint:full
       - run: pnpm test:run
       - run: pnpm build
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+      - run: pnpm install --frozen-lockfile
+      - run: supabase start
+      - run: pnpm test:db
   e2e:
     runs-on: ubuntu-latest
     steps:
@@ -97,7 +114,7 @@ jobs:
   # Publishing depends on both checks passing, and only happens on main pushes.
   create-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, e2e]
+    needs: [test, db, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: write
