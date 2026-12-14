@@ -1,3 +1,10 @@
+## [1.15.1](https://github.com/re1sub/opencadre/compare/v1.15.0...v1.15.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **db:** close RLS and RPC access holes ([96a597b](https://github.com/re1sub/opencadre/commit/96a597b0f4ac18a56af7d566d9c0c56e4ebcf0b1))
+
 # [1.15.0](https://github.com/re1sub/opencadre/compare/v1.14.1...v1.15.0) (2026-12-04)
 
 
