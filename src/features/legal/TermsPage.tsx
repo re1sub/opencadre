@@ -1,7 +1,9 @@
+import type { JSX } from "solid-js";
 import Footer from "#/features/home/components/Footer";
 import Navbar from "#/features/home/components/Navbar";
 import {
 	lastUpdated,
+	legalContent,
 	link,
 	list,
 	listItem,
@@ -12,15 +14,46 @@ import {
 	title,
 } from "./legal.css";
 
+interface SectionProps {
+	id: string;
+	heading: string;
+	level?: 2 | 3;
+	children?: JSX.Element;
+}
+
+const SectionCopyButton = (props: { id: string }) => (
+	<wa-copy-button
+		value={`${window.location.origin}/terms#${props.id}`}
+		copy-label="Copy link"
+	>
+		<wa-icon slot="copy-icon" name="link" variant="regular"></wa-icon>
+	</wa-copy-button>
+);
+
+const TermsSection = (props: SectionProps) => (
+	<section class={props.level === 3 ? undefined : section} id={props.id}>
+		{props.level === 3 ? (
+			<h3 class={sectionTitle}>
+				{props.heading}
+				<SectionCopyButton id={props.id} />
+			</h3>
+		) : (
+			<h2 class={sectionTitle}>
+				{props.heading}
+				<SectionCopyButton id={props.id} />
+			</h2>
+		)}
+		{props.children}
+	</section>
+);
+
 const TermsPage = () => (
 	<>
 		<Navbar />
-		<main class={page}>
-			<h1 class={title}>Terms & Conditions</h1>
-			<p class={lastUpdated}>Last updated: September 10, 2026</p>
+		<main class={`${page} ${legalContent}`}>
+			<h1 class={title}>Terms &amp; Conditions</h1>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>1. Acceptance of Terms</h2>
+			<TermsSection id="acceptance-of-terms" heading="1. Acceptance of Terms">
 				<p class={paragraph}>
 					By accessing or using OpenCadre ("Service"), you agree to be bound by
 					these Terms & Conditions ("Terms"). If you do not agree to these
@@ -37,10 +70,12 @@ const TermsPage = () => (
 					. Where consent is the legal basis for a given processing activity, it
 					is requested and given separately from your acceptance of these Terms.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>2. Description of Service</h2>
+			<TermsSection
+				id="description-of-service"
+				heading="2. Description of Service"
+			>
 				<p class={paragraph}>
 					OpenCadre is a collaborative workspace application that provides
 					markdown editing, kanban boards, and table management features. The
@@ -51,10 +86,9 @@ const TermsPage = () => (
 					OpenCadre is currently operated as an individual, non-commercial
 					project.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>3. Account Registration</h2>
+			<TermsSection id="account-registration" heading="3. Account Registration">
 				<p class={paragraph}>
 					To use the Service, you must create an account. You agree to:
 				</p>
@@ -80,10 +114,9 @@ const TermsPage = () => (
 					and applicable French law. If you are under 15, you may only use the
 					Service with the consent of a parent or legal guardian.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>4. Acceptable Use</h2>
+			<TermsSection id="acceptable-use" heading="4. Acceptable Use">
 				<p class={paragraph}>You agree not to:</p>
 				<ul class={list}>
 					<li class={listItem}>
@@ -114,10 +147,9 @@ const TermsPage = () => (
 						component.
 					</li>
 				</ul>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>5. Your Content</h2>
+			<TermsSection id="your-content" heading="5. Your Content">
 				<p class={paragraph}>
 					You retain all rights to the content you create, upload, or generate
 					within the Service ("Your Content"). By using the Service, you grant
@@ -128,10 +160,9 @@ const TermsPage = () => (
 					You are solely responsible for Your Content. We do not claim ownership
 					over any content created by users.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>6. AI Features</h2>
+			<TermsSection id="ai-features" heading="6. AI Features">
 				<p class={paragraph}>
 					The Service includes an optional AI assistant feature. Using it
 					requires a separate, explicit action on your part each time, distinct
@@ -159,10 +190,12 @@ const TermsPage = () => (
 						affecting your access to the rest of the Service.
 					</li>
 				</ul>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>7. Intellectual Property</h2>
+			<TermsSection
+				id="intellectual-property"
+				heading="7. Intellectual Property"
+			>
 				<p class={paragraph}>
 					OpenCadre is distributed as open source software. Where a specific
 					open source license applies to the Service's source code, that license
@@ -172,10 +205,12 @@ const TermsPage = () => (
 					under the open source license and remain owned by their respective
 					holder.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>8. Limitation of Liability</h2>
+			<TermsSection
+				id="limitation-of-liability"
+				heading="8. Limitation of Liability"
+			>
 				<p class={paragraph}>
 					The Service is provided "as is" and "as available," on a best-effort
 					basis, without warranties of any kind, whether express or implied,
@@ -192,10 +227,9 @@ const TermsPage = () => (
 					limited under French law, including Article R212-1 of the Code de la
 					consommation where you qualify as a consumer or non-professional.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>9. Data Protection</h2>
+			<TermsSection id="data-protection" heading="9. Data Protection">
 				<p class={paragraph}>
 					Our collection and use of personal data is governed by our{" "}
 					<a href="/privacy" class={link}>
@@ -205,10 +239,9 @@ const TermsPage = () => (
 					feature, is only carried out once you have separately given that
 					consent, as described in the Privacy Policy and Section 6 above.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>10. Termination</h2>
+			<TermsSection id="termination" heading="10. Termination">
 				<p class={paragraph}>
 					You may terminate your account at any time through the account
 					settings. Upon termination:
@@ -228,10 +261,12 @@ const TermsPage = () => (
 					violates these Terms or is otherwise harmful to other users, us, or
 					third parties.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>11. Governing Law and Jurisdiction</h2>
+			<TermsSection
+				id="governing-law-and-jurisdiction"
+				heading="11. Governing Law and Jurisdiction"
+			>
 				<p class={paragraph}>
 					These Terms are governed by French law. If you are a consumer resident
 					in the European Union, mandatory consumer protection provisions of
@@ -241,27 +276,29 @@ const TermsPage = () => (
 					consumer to bring proceedings before the courts of your own place of
 					residence.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>12. Modifications to Terms</h2>
+			<TermsSection
+				id="modifications-to-terms"
+				heading="12. Modifications to Terms"
+			>
 				<p class={paragraph}>
 					We may modify these Terms at any time. We will notify you of material
 					changes by posting the updated Terms on this page and updating the
 					"Last updated" date. Your continued use of the Service after such
 					changes constitutes acceptance of the modified Terms.
 				</p>
-			</div>
+			</TermsSection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>13. Contact</h2>
+			<TermsSection id="contact" heading="13. Contact">
 				<p class={paragraph}>
 					For any questions about these Terms, please contact us at:{" "}
 					<a href="mailto:re1sub@proton.me" class={link}>
 						re1sub@proton.me
 					</a>
 				</p>
-			</div>
+			</TermsSection>
+			<p class={lastUpdated}>Last updated: December 15, 2026</p>
 		</main>
 		<Footer />
 	</>

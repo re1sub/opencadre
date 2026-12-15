@@ -334,7 +334,7 @@ Adapters that own CRUD (see [architecture.md](./architecture.md)):
 | Adapter | Tables touched |
 | --- | --- |
 | `useWorkspaceAdapter` | `workspaces`, `workspace_members` |
-| `usePagesAdapter` | `pages`, `page_content`, `page_visits` |
+| `usePagesAdapter` | `pages`, `page_content` (recent pages are kept in browser `localStorage`) |
 | `useWorkspaceMembersAdapter` | `workspace_members` |
 | `useKanbanBoardAdapter` | `columns`, `cards`, `card_tags` |
 | `useCommentsAdapter` | `comment_threads`, `comments`, `comment_reactions` |

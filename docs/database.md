@@ -334,7 +334,10 @@ bumped on every update for optimistic concurrency.
 
 #### `page_visits`
 
-Page view records for the "Recent pages" feature. One row per user and page.
+Legacy table from the initial schema. The app keeps recent pages in browser
+`localStorage` (`opencadre:recents:<workspace_id>`) and never reads or writes
+this table. Account deletion still removes the user's rows. No scheduled cleanup
+targets it.
 
 #### `tags`, `columns`, `cards`
 
@@ -648,3 +651,10 @@ Enforced inside Postgres by `public.cleanup_expired_data()`, which `pg_cron` run
 | `security_events` | 1 year | `DELETE` |
 | `ai_requests` | 30 days | `DELETE` |
 | `notifications` | 90 days | `DELETE` |
+
+`page_visits` is not in this job because the app never writes to it (recent pages
+are stored in browser `localStorage`). Expired `device_link_requests` rows are
+pruned by the same daily cleanup.
+
+The Privacy Policy mirrors these periods and states that recent pages stay in the
+browser.

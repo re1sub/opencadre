@@ -1,7 +1,9 @@
+import type { JSX } from "solid-js";
 import Footer from "#/features/home/components/Footer";
 import Navbar from "#/features/home/components/Navbar";
 import {
 	lastUpdated,
+	legalContent,
 	link,
 	list,
 	listItem,
@@ -12,15 +14,46 @@ import {
 	title,
 } from "./legal.css";
 
+interface SectionProps {
+	id: string;
+	heading: string;
+	level?: 2 | 3;
+	children?: JSX.Element;
+}
+
+const SectionCopyButton = (props: { id: string }) => (
+	<wa-copy-button
+		value={`${window.location.origin}/privacy#${props.id}`}
+		copy-label="Copy link"
+	>
+		<wa-icon slot="copy-icon" name="link" variant="regular"></wa-icon>
+	</wa-copy-button>
+);
+
+const PolicySection = (props: SectionProps) => (
+	<section class={props.level === 3 ? undefined : section} id={props.id}>
+		{props.level === 3 ? (
+			<h3 class={sectionTitle}>
+				{props.heading}
+				<SectionCopyButton id={props.id} />
+			</h3>
+		) : (
+			<h2 class={sectionTitle}>
+				{props.heading}
+				<SectionCopyButton id={props.id} />
+			</h2>
+		)}
+		{props.children}
+	</section>
+);
+
 const PrivacyPage = () => (
 	<>
 		<Navbar />
-		<main class={page}>
+		<main class={`${page} ${legalContent}`}>
 			<h1 class={title}>Privacy Policy</h1>
-			<p class={lastUpdated}>Last updated: December 4, 2026</p>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>1. Introduction</h2>
+			<PolicySection id="introduction" heading="1. Introduction">
 				<p class={paragraph}>
 					OpenCadre ("we", "us", "our") is committed to protecting your personal
 					data and respecting your privacy in accordance with the European
@@ -42,10 +75,9 @@ const PrivacyPage = () => (
 					This Privacy Policy governs data protection specifically; the Legal
 					Notice covers publisher and hosting identification.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>2. Data Controller</h2>
+			<PolicySection id="data-controller" heading="2. Data Controller">
 				<p class={paragraph}>
 					The data controller responsible for processing your personal data is
 					the individual operating OpenCadre. As a non-professional, individual
@@ -61,67 +93,85 @@ const PrivacyPage = () => (
 						re1sub@proton.me
 					</a>
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>3. Data We Collect</h2>
+			<PolicySection id="data-we-collect" heading="3. Data We Collect">
 				<p class={paragraph}>
 					We collect the following categories of personal data:
 				</p>
 
-				<h3 class={sectionTitle}>3.1 Account Data</h3>
-				<ul class={list}>
-					<li class={listItem}>Email address</li>
-					<li class={listItem}>Display name</li>
-					<li class={listItem}>Avatar image (if provided)</li>
-					<li class={listItem}>Encrypted password</li>
-				</ul>
+				<PolicySection id="account-data" heading="3.1 Account Data" level={3}>
+					<ul class={list}>
+						<li class={listItem}>Email address</li>
+						<li class={listItem}>Display name</li>
+						<li class={listItem}>Avatar image (if provided)</li>
+						<li class={listItem}>Encrypted password</li>
+						<li class={listItem}>
+							Google account information (email, display name, avatar) when you
+							choose Google Sign-In
+						</li>
+					</ul>
+				</PolicySection>
 
-				<h3 class={sectionTitle}>3.2 Content Data</h3>
-				<ul class={list}>
-					<li class={listItem}>Pages, documents, and notes you create</li>
-					<li class={listItem}>Kanban board cards and columns</li>
-					<li class={listItem}>Table data</li>
-					<li class={listItem}>Comments and reactions</li>
-					<li class={listItem}>Collaborative editing state</li>
-				</ul>
+				<PolicySection id="content-data" heading="3.2 Content Data" level={3}>
+					<ul class={list}>
+						<li class={listItem}>Pages, documents, and notes you create</li>
+						<li class={listItem}>Kanban board cards and columns</li>
+						<li class={listItem}>Table data</li>
+						<li class={listItem}>Comments and reactions</li>
+						<li class={listItem}>Collaborative editing state</li>
+					</ul>
+				</PolicySection>
 
-				<h3 class={sectionTitle}>3.3 Usage Data</h3>
-				<ul class={list}>
-					<li class={listItem}>
-						Page visit history (which pages you view and when)
-					</li>
-					<li class={listItem}>
-						Activity logs (actions you perform in the application)
-					</li>
-					<li class={listItem}>Workspace membership information</li>
-				</ul>
+				<PolicySection id="usage-data" heading="3.3 Usage Data" level={3}>
+					<ul class={list}>
+						<li class={listItem}>
+							Activity logs (actions you perform in the application)
+						</li>
+						<li class={listItem}>Workspace membership information</li>
+					</ul>
+				</PolicySection>
 
-				<h3 class={sectionTitle}>3.4 AI Feature Data</h3>
-				<ul class={list}>
-					<li class={listItem}>
-						Prompts and responses generated through the AI assistant feature
-					</li>
-					<li class={listItem}>
-						Page or card content submitted for AI processing
-					</li>
-				</ul>
+				<PolicySection
+					id="ai-feature-data"
+					heading="3.4 AI Feature Data"
+					level={3}
+				>
+					<ul class={list}>
+						<li class={listItem}>
+							Prompts and responses generated through the AI assistant feature
+						</li>
+						<li class={listItem}>
+							Page or card content submitted for AI processing
+						</li>
+					</ul>
+				</PolicySection>
 
-				<h3 class={sectionTitle}>3.5 Technical Data</h3>
-				<ul class={list}>
-					<li class={listItem}>
-						Session tokens (stored locally in your browser)
-					</li>
-					<li class={listItem}>Theme and interface preferences</li>
-					<li class={listItem}>
-						Bot protection signals collected by Cloudflare Turnstile when you
-						sign in, sign up, or request a password reset
-					</li>
-				</ul>
-			</div>
+				<PolicySection
+					id="technical-data"
+					heading="3.5 Technical Data"
+					level={3}
+				>
+					<ul class={list}>
+						<li class={listItem}>
+							Session tokens (stored locally in your browser)
+						</li>
+						<li class={listItem}>
+							Theme, layout preferences and recent pages (stored locally in your
+							browser)
+						</li>
+						<li class={listItem}>
+							Bot protection signals collected by Cloudflare Turnstile when you
+							sign in, sign up, or request a password reset
+						</li>
+					</ul>
+				</PolicySection>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>4. Purposes and Legal Basis for Processing</h2>
+			<PolicySection
+				id="purposes-and-legal-basis"
+				heading="4. Purposes and Legal Basis for Processing"
+			>
 				<p class={paragraph}>
 					We process your personal data for the following purposes and legal
 					bases:
@@ -145,13 +195,14 @@ const PrivacyPage = () => (
 						the Service.
 					</li>
 					<li class={listItem}>
-						<strong>Usage analytics</strong> (Art. 6(1)(f) RGPD): We track page
-						visits and activity to power in-app features such as recent pages
-						and to maintain and improve the Service. We consider this a
-						proportionate, minimal-impact use of data limited to functionality
-						you directly benefit from, rather than external tracking or
-						profiling, which is why we rely on legitimate interest rather than
-						consent for this specific processing.
+						<strong>Usage data</strong> (Art. 6(1)(f) RGPD): We keep activity
+						logs inside a workspace for the page activity feed, workspace audit,
+						and to maintain and improve the Service. Recent pages stay in your
+						browser and are not sent to us. We consider this a proportionate,
+						minimal-impact use of data limited to functionality you directly
+						benefit from, rather than external tracking or profiling, which is
+						why we rely on legitimate interest rather than consent for this
+						specific processing.
 					</li>
 					<li class={listItem}>
 						<strong>Bot protection</strong> (Art. 6(1)(f) RGPD): The sign-in,
@@ -166,10 +217,12 @@ const PrivacyPage = () => (
 						certain data as required by applicable law.
 					</li>
 				</ul>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>5. Third-Party Data Sharing</h2>
+			<PolicySection
+				id="third-party-data-sharing"
+				heading="5. Third-Party Data Sharing"
+			>
 				<p class={paragraph}>
 					We share your data with the following third-party processors:
 				</p>
@@ -186,6 +239,20 @@ const PrivacyPage = () => (
 							rel="noopener noreferrer"
 						>
 							Supabase Privacy Policy
+						</a>
+						.
+					</li>
+					<li class={listItem}>
+						<strong>Google</strong> (optional sign-in): When you choose Google
+						Sign-In, Google authenticates you and shares your email address,
+						display name, and avatar with Supabase Auth. See{" "}
+						<a
+							href="https://policies.google.com/privacy"
+							class={link}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Google Privacy Policy
 						</a>
 						.
 					</li>
@@ -243,10 +310,9 @@ const PrivacyPage = () => (
 					analytics or tracking services such as Google Analytics, Meta Pixel,
 					or similar tools.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>6. Data Retention</h2>
+			<PolicySection id="data-retention" heading="6. Data Retention">
 				<p class={paragraph}>
 					We retain your personal data for the following periods:
 				</p>
@@ -260,21 +326,30 @@ const PrivacyPage = () => (
 						active. Deleted when you delete content or your account.
 					</li>
 					<li class={listItem}>
-						<strong>Page visits</strong>: Automatically deleted after 90 days.
+						<strong>Activity logs</strong>: Automatically deleted after 90 days.
 					</li>
 					<li class={listItem}>
-						<strong>Activity logs</strong>: Anonymized (user attribution
-						removed) after 180 days.
-					</li>
-					<li class={listItem}>
-						<strong>AI request history</strong>: Automatically deleted after 365
+						<strong>Security events</strong>: Automatically deleted after 365
 						days.
 					</li>
+					<li class={listItem}>
+						<strong>AI request history</strong>: Automatically deleted after 30
+						days.
+					</li>
+					<li class={listItem}>
+						<strong>Notifications</strong>: Automatically deleted after 90 days.
+					</li>
+					<li class={listItem}>
+						<strong>Device link requests</strong>: Automatically deleted when
+						they expire.
+					</li>
 				</ul>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>7. Your Rights Under RGPD</h2>
+			<PolicySection
+				id="your-rights-under-rgpd"
+				heading="7. Your Rights Under RGPD"
+			>
 				<p class={paragraph}>
 					In accordance with the RGPD, you have the following rights:
 				</p>
@@ -302,8 +377,8 @@ const PrivacyPage = () => (
 					</li>
 					<li class={listItem}>
 						<strong>Right to object</strong> (Art. 21): Object to processing
-						based on legitimate interests, including the usage analytics
-						described in Section 4.
+						based on legitimate interests, including the usage data described in
+						Section 4.
 					</li>
 					<li class={listItem}>
 						<strong>Right to withdraw consent</strong> (Art. 7(3)): Withdraw
@@ -330,10 +405,9 @@ const PrivacyPage = () => (
 					, or to seek a judicial remedy before the competent courts (Art. 79
 					RGPD), independently of any complaint lodged with the CNIL.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>8. Data Security</h2>
+			<PolicySection id="data-security" heading="8. Data Security">
 				<p class={paragraph}>
 					We implement appropriate technical and organizational measures to
 					protect your personal data, including:
@@ -347,11 +421,17 @@ const PrivacyPage = () => (
 					<li class={listItem}>
 						Session management with refresh token rotation
 					</li>
+					<li class={listItem}>
+						End-to-end encryption of workspace content: content is encrypted in
+						your browser with a workspace key that the server never sees
+					</li>
 				</ul>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>9. Cookies and Local Storage</h2>
+			<PolicySection
+				id="cookies-and-local-storage"
+				heading="9. Cookies and Local Storage"
+			>
 				<p class={paragraph}>
 					OpenCadre uses <strong>localStorage</strong> in your browser to store:
 				</p>
@@ -360,6 +440,9 @@ const PrivacyPage = () => (
 					<li class={listItem}>Theme preference</li>
 					<li class={listItem}>
 						Interface layout preferences (e.g., sidebar width)
+					</li>
+					<li class={listItem}>
+						Recent pages (page IDs you visited, kept per workspace)
 					</li>
 				</ul>
 				<p class={paragraph}>
@@ -373,10 +456,12 @@ const PrivacyPage = () => (
 					cookies or third-party analytics cookies, so no cookie consent banner
 					is required under the ePrivacy Directive.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>10. International Data Transfers</h2>
+			<PolicySection
+				id="international-data-transfers"
+				heading="10. International Data Transfers"
+			>
 				<p class={paragraph}>
 					Your data may be processed on servers located outside the European
 					Economic Area (EEA). Our AI processing provider, OpenRouter, may route
@@ -387,12 +472,13 @@ const PrivacyPage = () => (
 					localization, so bot-protection signals may be processed outside the
 					EEA. These transfers are subject to appropriate safeguards, including
 					the EU-U.S. Data Privacy Framework and Standard Contractual Clauses
-					(SCCs) where applicable, as provided by each processor.
+					(SCCs) where applicable, as provided by each processor. If you use
+					Google Sign-In, Google also processes authentication data outside the
+					EEA under its own safeguards.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>11. Minors</h2>
+			<PolicySection id="minors" heading="11. Minors">
 				<p class={paragraph}>
 					The Service is not directed at children under 15 years of age. In
 					accordance with Article 8 RGPD and French law, individuals under 15
@@ -402,10 +488,12 @@ const PrivacyPage = () => (
 					personal data without appropriate consent, please contact us so we can
 					delete it.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>12. Data Protection Officer</h2>
+			<PolicySection
+				id="data-protection-officer"
+				heading="12. Data Protection Officer"
+			>
 				<p class={paragraph}>
 					As a small-scale, individually operated service, OpenCadre has not
 					appointed a Data Protection Officer, as this is not required under
@@ -413,19 +501,20 @@ const PrivacyPage = () => (
 					or request, please contact us directly using the details in Section 2
 					or Section 13.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>13. Changes to This Policy</h2>
+			<PolicySection
+				id="changes-to-this-policy"
+				heading="13. Changes to This Policy"
+			>
 				<p class={paragraph}>
 					We may update this Privacy Policy from time to time. We will notify
 					you of any material changes by posting the new policy on this page and
 					updating the "Last updated" date.
 				</p>
-			</div>
+			</PolicySection>
 
-			<div class={section}>
-				<h2 class={sectionTitle}>14. Contact</h2>
+			<PolicySection id="contact" heading="14. Contact">
 				<p class={paragraph}>
 					For any questions about this Privacy Policy or to exercise your
 					rights, please contact us at:{" "}
@@ -433,7 +522,8 @@ const PrivacyPage = () => (
 						re1sub@proton.me
 					</a>
 				</p>
-			</div>
+			</PolicySection>
+			<p class={lastUpdated}>Last updated: December 15, 2026</p>
 		</main>
 		<Footer />
 	</>
